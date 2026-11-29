@@ -314,7 +314,48 @@ reproducible). Do not run `cargo update` inside the check job.
 
 A PR opened with the default `GITHUB_TOKEN` does not trigger workflows. Use a
 GitHub App token or a fine-grained PAT, or merge with the understanding that the
-generated changes were already checked by the generation job. See `ci.md`.
+generated changes were already checked by the sync job. See `ci.md`.
+
+### A push to main does not open a sync PR
+
+Check, in order:
+
+1. Is the sync workflow file present and enabled on `main`? GitHub only runs
+   workflows that exist on the branch.
+2. Does the job guard `github.ref == 'refs/heads/main'`? A manual run on a
+   feature branch is skipped by design.
+3. Are `contents: write` and `pull-requests: write` granted? Organization or
+   repository default workflow permissions may be read-only.
+4. Is there actually drift? Run `bash scripts/rust-license-files.sh check`
+   locally; if it exits 0, `generate` has nothing to commit and no PR is opened.
+5. Did `cargo fetch --locked` fail on a stale `Cargo.lock`? The sync job stops
+   before generating; update the lockfile in a separate change.
+6. Is the default branch named `main`? Change the trigger and the `if` guard
+   together if it is `master` or something else.
+
+### A new sync PR appears after merging the previous one
+
+The generated output is not stable. Confirm that local and CI use the same
+cargo-about version, OS, `targets`, feature flags, and committed `Cargo.lock`.
+Do not run `cargo update` inside the sync job. Generate on Linux in CI; a
+Windows-generated NOTICE with CRLF will not match.
+
+If the previous PR was merged while a newer push was already queued, the newer
+push can legitimately produce another sync PR. Keep `cancel-in-progress: false`
+on the sync workflow and let the action update the existing branch.
+
+### Main turns red on every dependency merge
+
+The check workflow's `license-artifacts` job should run on `pull_request`, not
+on every push to `main`; the sync workflow handles pushes by opening a PR. If
+the artifact job still has `if: github.event_name != 'schedule'`, main will fail
+before the sync PR can fix it. Align the conditions with `ci.md`.
+
+### The sync PR contains unrelated files
+
+`create-pull-request` commits the changes in the working tree. Keep `add-paths`
+limited to `LICENSE`, `LICENSE-*`, and `NOTICE`, and do not run other generators
+in the same job.
 
 ### The action cannot access a private git dependency
 

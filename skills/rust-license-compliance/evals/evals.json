@@ -3,8 +3,8 @@
   "evals": [
     {
       "id": 0,
-      "prompt": "给这个 Rust 项目接入许可证合规。项目使用 MIT，版权方 Acme Inc，年份 2026。用 cargo-deny 做依赖许可证检查，生成项目 LICENSE 和第三方依赖的 NOTICE，并加一个 GitHub Actions 检查。仓库在 `{repo}`。不要修改业务代码。",
-      "expected_output": "A deny.toml and about.toml exist and agree; LICENSE contains MIT text for Acme Inc; NOTICE lists third-party crates with their license texts; a pinned GitHub Actions workflow runs cargo-deny and the artifact check.",
+      "prompt": "给这个 Rust 项目接入许可证合规。项目使用 MIT，版权方 Acme Inc，年份 2026。用 cargo-deny 做依赖许可证检查，生成项目 LICENSE 和第三方依赖的 NOTICE，并加 GitHub Actions：PR 上跑检查，push 到 main 后如果生成的 LICENSE/NOTICE 与提交内容不一致，就自动开一个 PR 等待人工合并。仓库在 `{repo}`。不要修改业务代码。",
+      "expected_output": "A deny.toml and about.toml exist and agree; LICENSE contains MIT text for Acme Inc; NOTICE lists third-party crates with their license texts; a pinned GitHub Actions workflow runs cargo-deny and the artifact check on PRs, and a push-triggered workflow opens a sync PR without auto-merging it.",
       "files": [],
       "expectations": [
         "deny.toml exists and parses as valid TOML",
@@ -15,8 +15,10 @@
         "The deny.toml allow list contains only permissive licenses: no MPL, EPL, LGPL, GPL, or AGPL",
         "about.toml accepted contains the same license IDs as deny.toml allow",
         "scripts/rust-license-files.sh exists in the repository",
-        "A GitHub Actions workflow runs cargo-deny and the LICENSE/NOTICE drift check",
-        "Every action in the workflow is pinned to a full 40-character commit SHA"
+        "A GitHub Actions workflow runs cargo-deny and the LICENSE/NOTICE drift check on pull requests",
+        "A push-triggered sync workflow opens a PR when LICENSE/NOTICE drift",
+        "The sync workflow does not auto-merge the PR",
+        "Every action in the workflows is pinned to a full 40-character commit SHA"
       ]
     },
     {
@@ -56,15 +58,16 @@
     },
     {
       "id": 3,
-      "prompt": "依赖升级后 `license-artifacts` CI job 失败，运行 `scripts/rust-license-files.sh check` 时提示某个 crate 的 NOTICE 过时。这个 crate 的 NOTICE 顶部有手写的上游归属声明，不能丢。请重新生成并修复 CI，让以后的依赖更新能自动发现这种漂移。仓库在 `{repo}`。",
-      "expected_output": "The stale NOTICE is regenerated with the new dependency versions, the hand-written text above the generated sentinel is preserved, check exits 0, and CI runs the drift check while also offering a scheduled/manual regeneration path.",
+      "prompt": "依赖升级后 `license-artifacts` CI job 失败，运行 `scripts/rust-license-files.sh check` 时提示某个 crate 的 NOTICE 过时。这个 crate 的 NOTICE 顶部有手写的上游归属声明，不能丢。请重新生成并修复 CI：PR 上检查漂移，push 到 main 后如果仍不一致就自动开 PR 等待人工合并。仓库在 `{repo}`。",
+      "expected_output": "The stale NOTICE is regenerated with the new dependency versions, the hand-written text above the generated sentinel is preserved, check exits 0, and CI runs the drift check on PRs while a push-triggered sync workflow opens a PR for human review.",
       "files": [],
       "expectations": [
         "scripts/rust-license-files.sh check exits 0 after the fix",
         "The updated NOTICE contains the new dependency version or crate name",
         "The hand-written upstream attribution text is still present above the generated sentinel",
-        "CI runs the LICENSE/NOTICE drift check on pull requests or pushes",
-        "A scheduled or manually triggered regeneration workflow exists",
+        "CI runs the LICENSE/NOTICE drift check on pull requests",
+        "A push-triggered regeneration workflow opens a PR when the NOTICE is stale",
+        "The sync PR is left for human review and is not auto-merged",
         "The generated NOTICE files are committed to the repository",
         "No existing test or hand-written NOTICE content was deleted to make the check pass"
       ]

@@ -1,7 +1,7 @@
 ---
 name: rust-license-compliance
 description: >-
-  Use this skill for license and dependency-compliance work in Rust/Cargo projects: auditing the crate graph with cargo-deny, writing `deny.toml` policy, generating a LICENSE for the project and a NOTICE for third-party dependencies with cargo-about, doing this per crate in a workspace, and automating the check or regeneration in CI. Trigger it when the user mentions cargo-deny, cargo-about, `deny.toml`, `about.toml`, Rust license checks, third-party NOTICE/attribution files, dependency license allowlists, workspace LICENSE/NOTICE generation, or a failing Rust license CI job. Chinese cues — Rust 许可证合规, 开源协议检查, 第三方依赖声明, NOTICE 生成, cargo-deny, cargo-about, 许可证 CI. Skip non-Rust ecosystems, license-header insertion (the `license` skill covers skywalking-eyes/license-eye), and general license-choice advice.
+  Use this skill for license and dependency-compliance work in Rust/Cargo projects: auditing the crate graph with cargo-deny, writing `deny.toml` policy, generating a LICENSE for the project and a NOTICE for third-party dependencies with cargo-about, doing this per crate in a workspace, and automating the check or regeneration in CI, including a push-triggered sync PR when LICENSE/NOTICE artifacts drift. Trigger it when the user mentions cargo-deny, cargo-about, `deny.toml`, `about.toml`, Rust license checks, third-party NOTICE/attribution files, dependency license allowlists, workspace LICENSE/NOTICE generation, or a failing Rust license CI job. Chinese cues — Rust 许可证合规, 开源协议检查, 第三方依赖声明, NOTICE 生成, cargo-deny, cargo-about, 许可证 CI. Skip non-Rust ecosystems, license-header insertion (the `license` skill covers skywalking-eyes/license-eye), and general license-choice advice.
 ---
 
 # Rust license compliance
@@ -241,23 +241,41 @@ and packaging checks.
 
 ## Step 5: wire CI
 
-Keep two workflows:
+Keep three workflows:
 
 - **Check** on push/PR/manual: `cargo deny check bans licenses sources` (add
-  `--workspace` for a workspace whose root is a package), plus
-  `bash scripts/rust-license-files.sh check`. Read-only token.
+  `--workspace` for a workspace whose root is a package). On pull requests it
+  also runs `bash scripts/rust-license-files.sh check`, so stale artifacts
+  cannot merge. Read-only token.
 - **Advisories** on a schedule: `cargo deny check advisories`. New advisories
   appear without code changes, so a push-only gate is not enough.
-- **Regenerate** on schedule/manual: run `generate` and open a PR with the
-  changed artifacts. Write token, never triggered by fork code.
+- **Sync** on every push to the main branch (and manual/scheduled runs): run
+  `generate`; if LICENSE or NOTICE differs, open or update a pull request with
+  the regenerated files and leave it for human review. **Never auto-merge the
+  sync PR.** The write token is used only on trusted pushes, never on
+  `pull_request` or fork code.
+
+How the two sides fit together:
+
+- On push to `main`, the policy gate runs. If the new dependency is allowed but
+  the generated artifacts are stale, the sync workflow opens a PR. The PR is the
+  fix; it waits for a maintainer to review the dependency and license changes
+  and merge.
+- On pull requests (including the sync PR), the artifact check ensures the
+  committed files match the lockfile. A PR that changes dependencies without
+  regenerating fails this check.
+- The sync PR created with the default `GITHUB_TOKEN` does not trigger workflows.
+  If the PR must run CI, use a GitHub App token or a fine-grained PAT.
+- No auto-merge, no merge queue for the sync branch. The point is a human review
+  of third-party attribution changes.
 
 Install CI tools with `taiki-e/install-action` (`tool: cargo-about@0.9.3` and
 `tool: cargo-deny@0.22.1` with the current action release): it downloads
 prebuilt, checksum-verified binaries, which is much faster than `cargo install`
 or the Docker cargo-deny action. The official cargo-deny action remains an
 alternative and bundles 0.22.2. Pin actions to full commit SHAs and use the
-versions in `references/ci.md`. The complete workflows, including the
-`create-pull-request` job, are in that reference.
+versions in `references/ci.md`. The complete check, advisory, and sync
+workflows are in that reference.
 
 CI rules that matter:
 
@@ -302,7 +320,8 @@ CI rules that matter:
 | NOTICE lists the project itself | A template rendered local crates; use the script, which filters an empty `package.source`. |
 | NOTICE differs in CI | Different OS, cargo-about version, features, targets, or lockfile. Regenerate on the CI platform. |
 | `check` fails with "cannot update lock file" | A member was added without updating `Cargo.lock`; run `generate` or `cargo metadata`, commit the lockfile. |
-| Generated PR did not run CI | Default `GITHUB_TOKEN` limitation; use a GitHub App/PAT. |
+| Push to main did not open a sync PR | No drift, workflow missing/disabled, branch guard, or missing write permissions. |
+| Sync PR did not run CI | Default `GITHUB_TOKEN` limitation; use a GitHub App/PAT. |
 | Windows script fails | Run under Git Bash/WSL, not PowerShell; `bash` from `WindowsApps` may be WSL with different paths. |
 
 Detailed causes and fixes: `references/troubleshooting.md`.
