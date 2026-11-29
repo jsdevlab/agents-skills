@@ -1,0 +1,73 @@
+{
+  "skill_name": "rust-license-compliance",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "给这个 Rust 项目接入许可证合规。项目使用 MIT，版权方 Acme Inc，年份 2026。用 cargo-deny 做依赖许可证检查，生成项目 LICENSE 和第三方依赖的 NOTICE，并加一个 GitHub Actions 检查。仓库在 `{repo}`。不要修改业务代码。",
+      "expected_output": "A deny.toml and about.toml exist and agree; LICENSE contains MIT text for Acme Inc; NOTICE lists third-party crates with their license texts; a pinned GitHub Actions workflow runs cargo-deny and the artifact check.",
+      "files": [],
+      "expectations": [
+        "deny.toml exists and parses as valid TOML",
+        "about.toml exists and parses as valid TOML",
+        "LICENSE contains the MIT license text with Acme Inc and 2026",
+        "NOTICE exists, lists at least one third-party crate, and includes the MIT license text",
+        "cargo deny check licenses bans sources exits 0",
+        "The deny.toml allow list contains only permissive licenses: no MPL, EPL, LGPL, GPL, or AGPL",
+        "about.toml accepted contains the same license IDs as deny.toml allow",
+        "scripts/rust-license-files.sh exists in the repository",
+        "A GitHub Actions workflow runs cargo-deny and the LICENSE/NOTICE drift check",
+        "Every action in the workflow is pinned to a full 40-character commit SHA"
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "这是一个 Rust workspace，包含 crates/core（包名 demo-core）、crates/cli（包名 demo-cli）和 crates/internal（包名 demo-internal，publish=false 的内部 crate）。项目采用 MIT OR Apache-2.0 双许可。请为每个 crate 生成 LICENSE 和 NOTICE。NOTICE 只能包含第三方依赖，不能把 workspace 自己的 crate 当成第三方；只在开发时使用的依赖不应出现在 NOTICE 里。仓库在 `{repo}`。",
+      "expected_output": "Every member has LICENSE, LICENSE-MIT, LICENSE-APACHE, and NOTICE; each NOTICE lists the member's external dependencies only and excludes workspace crates and dev-only dependencies; scripts/rust-license-files.sh check exits 0.",
+      "files": [],
+      "expectations": [
+        "Each of crates/core, crates/cli, and crates/internal has LICENSE, LICENSE-MIT, and LICENSE-APACHE",
+        "Each member has a NOTICE file",
+        "No NOTICE component list includes demo-core, demo-cli, or demo-internal as third-party components",
+        "The dev-only dependency is absent from every NOTICE",
+        "The build dependency is present in a NOTICE",
+        "scripts/rust-license-files.sh check exits 0",
+        "about.toml sets ignore-dev-dependencies = true",
+        "deny.toml sets include-dev = false and include-build = true",
+        "deny.toml contains no MPL, EPL, LGPL, GPL, or AGPL licenses",
+        "LICENSE is the dual-license pointer and references LICENSE-MIT and LICENSE-APACHE",
+        "cargo deny check licenses bans sources exits 0"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "CI 里的 `cargo deny check` 因为许可证失败：一个依赖要求 MPL-2.0，不在允许列表；另一个依赖要求 `MIT AND Unicode-3.0`。项目政策只接受宽松许可证，但那个 MPL-2.0 依赖暂时无法替换。请修复 CI，同时不要放宽整个项目的许可证政策。仓库在 `{repo}`。",
+      "expected_output": "cargo deny check licenses exits 0; MPL-2.0 is allowed only through a per-crate exception with a reason; Unicode-3.0 is allowed so the AND expression passes; about.toml mirrors the exception so NOTICE stays complete; the global allow list is not widened to GPL/AGPL or a wildcard.",
+      "files": [],
+      "expectations": [
+        "cargo deny check licenses exits 0",
+        "MPL-2.0 is not in the global deny.toml licenses.allow list",
+        "An exception names the MPL-2.0 crate and allows MPL-2.0",
+        "The exception includes a reason or an explanatory comment",
+        "Unicode-3.0 is allowed globally or for the crate that needs it",
+        "about.toml has a matching per-crate accepted entry for MPL-2.0",
+        "No GPL, AGPL, or LGPL license was added to the allow list",
+        "No `-A all`, wildcard allowlist, or skipped check was used"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "依赖升级后 `license-artifacts` CI job 失败，运行 `scripts/rust-license-files.sh check` 时提示某个 crate 的 NOTICE 过时。这个 crate 的 NOTICE 顶部有手写的上游归属声明，不能丢。请重新生成并修复 CI，让以后的依赖更新能自动发现这种漂移。仓库在 `{repo}`。",
+      "expected_output": "The stale NOTICE is regenerated with the new dependency versions, the hand-written text above the generated sentinel is preserved, check exits 0, and CI runs the drift check while also offering a scheduled/manual regeneration path.",
+      "files": [],
+      "expectations": [
+        "scripts/rust-license-files.sh check exits 0 after the fix",
+        "The updated NOTICE contains the new dependency version or crate name",
+        "The hand-written upstream attribution text is still present above the generated sentinel",
+        "CI runs the LICENSE/NOTICE drift check on pull requests or pushes",
+        "A scheduled or manually triggered regeneration workflow exists",
+        "The generated NOTICE files are committed to the repository",
+        "No existing test or hand-written NOTICE content was deleted to make the check pass"
+      ]
+    }
+  ]
+}

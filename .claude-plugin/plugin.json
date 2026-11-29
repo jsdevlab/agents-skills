@@ -1,7 +1,7 @@
 {
   "name": "agents-skills",
   "version": "0.1.0",
-  "description": "Nine skills for GitHub workflows, releases, licensing, Tauri apps, and editor configuration.",
+  "description": "Ten skills for GitHub workflows, releases, licensing, Tauri apps, and editor configuration.",
   "author": {
     "name": "jsdevlab",
     "url": "https://github.com/jsdevlab"
@@ -18,6 +18,10 @@
     "changesets",
     "tauri",
     "license",
+    "rust",
+    "cargo-deny",
+    "cargo-about",
+    "compliance",
     "ci-cd"
   ]
 }
