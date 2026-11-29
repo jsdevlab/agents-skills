@@ -71,6 +71,23 @@
         "The generated NOTICE files are committed to the repository",
         "No existing test or hand-written NOTICE content was deleted to make the check pass"
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "这个 Rust 仓库已经有 Apache-2.0 的 LICENSE、一个顶部带手写归属声明的 NOTICE，以及现有的 `.github/workflows/ci.yml`；默认分支是 master。请接入 cargo-deny/cargo-about 合规检查，并在 push 后如果 LICENSE/NOTICE 不一致自动开 PR 等待合并。保留现有 LICENSE、NOTICE 手写内容、现有 CI job 和 master 分支约定，按仓库实际情况适配。仓库在 `{repo}`。",
+      "expected_output": "Existing license, hand-written NOTICE text, CI job, and master branch convention are preserved; the new policy and workflows fit the repository; a push-triggered sync PR is opened without auto-merge and without overwriting per-crate license-file.",
+      "files": [],
+      "expectations": [
+        "The existing Apache-2.0 LICENSE content is unchanged",
+        "The hand-written NOTICE text above the generated sentinel is preserved",
+        "The existing ci.yml job is still present after the change",
+        "Workflow triggers and the sync guard use master, not main",
+        "deny.toml and about.toml reflect the existing Apache-2.0 project license",
+        "A member that declares license-file keeps that file; the root license is not copied over it",
+        "A push-triggered sync workflow opens a PR when artifacts drift",
+        "The sync PR is left for human review and is not auto-merged",
+        "scripts/rust-license-files.sh check exits 0"
+      ]
     }
   ]
 }

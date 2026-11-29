@@ -40,6 +40,11 @@ First establish two facts, asking the user when they are not recorded:
 If a root `LICENSE` / `LICENSE-*` / `COPYING*` already exists, treat it as the
 source of truth. Do not overwrite it to match a template.
 
+If the repository intentionally licenses each package separately and every
+package declares its own `license-file`, a root project LICENSE can be absent;
+the script proceeds with a note. Otherwise create a root LICENSE (or declare a
+root package / workspace `license-file`) so every package has text to carry.
+
 Bundled canonical texts (SPDX License List): `assets/licenses/` contains
 Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause, ISC, and MPL-2.0.
 
@@ -81,17 +86,29 @@ crates/core/LICENSE-APACHE
 crates/core/LICENSE
 ```
 
-The script does this automatically. A package with `license-file` set is left
-alone: that is an intentional per-crate override. The script does **not**
-compare license expressions, so a package whose `license` differs from the rest
-of the workspace is a policy conflict you must resolve during inspection rather
-than copy the wrong text over.
+The script does this automatically. It reads the actual package metadata rather
+than assuming one root license:
+
+- Root `LICENSE*` / `COPYING*` files, including symlinks and case variants.
+- A root package's or workspace-level `license-file`, even a custom name such
+  as `legal/TERMS.md`. Cargo reports the path relative to the package root; the
+  script resolves it before comparing.
+- Each member's `license-file`. A package that declares one keeps it: Cargo
+  packages that file (a workspace-level file is packaged under its basename), so
+  the script does not copy root files over it. It verifies that the file exists.
+- It warns when a member's `license` differs from the root package's. The
+  warning is advisory; a mixed-license workspace can be valid, but the agent
+  should confirm it rather than silently copy the wrong text.
+
+If there is no project-level license file and every selected package declares
+its own `license-file`, the script proceeds with a note. If any package lacks
+one, it stops: there is nothing to package for that crate.
 
 Cargo's `include` / `exclude` lists can accidentally omit the license files.
 Verify with:
 
 ```bash
-cargo package --list -p <crate> | grep -E '^(LICENSE|NOTICE)'
+cargo package --list -p <crate> | grep -Ei 'license|notice|copying|terms'
 ```
 
 ## Generate NOTICE
@@ -136,23 +153,35 @@ bash scripts/rust-license-files.sh check
 
 What it does:
 
-1. Finds `LICENSE*` / `COPYING*` files at the project root.
-2. Enumerates workspace members with `cargo metadata` (or uses the package
-   directories passed as arguments).
-3. Copies the root license files into each member that does not use
-   `license-file`.
-4. Runs `cargo about generate --format json --fail` for each member.
-5. Renders `NOTICE` from the JSON, filtering first-party crates.
-6. Merges the generated block below the sentinel so hand-written notices above
+1. Reads `cargo metadata --no-deps` for the real package list, publish flags,
+   `license` expressions, and `license-file` paths.
+2. Finds root `LICENSE*` / `COPYING*` files (including symlinks and case
+   variants), plus a root package or workspace-level `license-file` with a
+   custom name.
+3. Enumerates the selected members (all metadata packages, or the package
+   directories passed as arguments) and resolves their metadata by directory.
+4. Copies the root license files into each member that does not use
+   `license-file`; verifies member `license-file` paths instead of overwriting
+   them.
+5. Runs `cargo about generate --format json --fail` for each member.
+6. Renders `NOTICE` from the JSON, filtering first-party crates.
+7. Merges the generated block below the sentinel so hand-written notices above
    it survive.
 
 Behavior worth knowing:
 
 - `generate` may update `Cargo.lock` for new workspace members before it runs
-  the per-member generation with `--locked`.
+  the per-member generation with `--locked`; it prints a note when the lockfile
+  changed.
 - `check` never updates the lockfile. It requires a committed `Cargo.lock`,
   passes `--locked`, and fails when the lockfile is stale or the artifacts
   differ.
+- Missing or non-regular `license-file` / `NOTICE` paths are reported as
+  failures; they are not silently overwritten.
+- Two license files that would be copied under the same basename are a hard
+  error: choose the project license files deliberately.
+- Windows drive-letter paths and paths with spaces are normalized to physical
+  POSIX paths before comparison.
 - Default extra cargo-about args are `--all-features`, matching the recommended
   `deny.toml`. Set `CARGO_ABOUT_ARGS=` (empty) or `CARGO_ABOUT_ARGS=--locked`
   to change that. Do not pass `--fail` or `-o`; the script owns them.
@@ -160,6 +189,20 @@ Behavior worth knowing:
   removed on exit.
 - Exit code is `0` when everything is up to date, `1` on drift or a generation
   failure, `2` on a usage/config error.
+
+Repository-specific choices:
+
+- Preserve an existing LICENSE and the hand-written part of NOTICE. Do not let
+  the sample config replace the repository's actual license files.
+- Files such as `LICENSE-THIRD-PARTY` or `LICENSE.vendor` match the root glob but
+  are not the project license. Curate the root files, or use
+  `SKIP_LICENSE_COPY=1` and manage the license copies yourself.
+- A per-package `license-file` is an override. Do not copy the root license
+  over it; verify it is included with `cargo package --list`.
+- In a mixed-license workspace, confirm each exception with the maintainers.
+  The script's mismatch warning is not a policy decision.
+- For multiple independent workspaces, run the script once per `PROJECT_ROOT`
+  with that workspace's `about.toml` and license files.
 
 Environment variables:
 

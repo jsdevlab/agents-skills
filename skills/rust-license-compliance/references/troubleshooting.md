@@ -247,11 +247,82 @@ directory model; use the Git for Windows bash if paths are confusing.
 A package added to `[workspace] members` without updating `Cargo.lock` is the
 usual cause.
 
-### `LICENSE* skipped (license-file is set)`
+### `<file> declared` / `license-file is set`
 
 The package declares `license-file` in its `Cargo.toml`. That file is its
-license of record; copying the workspace license over it would be wrong. Verify
-that the file exists and is included in `cargo package --list`.
+license of record; copying the workspace license over it would be wrong. The
+script verifies that the file exists. A workspace-level
+`[workspace.package] license-file` is shared and packaged under its basename;
+that is expected, not a per-package override.
+
+### `license-file missing: ...`
+
+The package declares a `license-file` path but the file is not there. Cargo
+metadata reports it relative to the package root; the script resolves it before
+checking. Fix the path or add the file. Generation cannot invent license text
+for a package that declares a different file.
+
+### `no LICENSE/COPYING file ... and <crate> has no license-file`
+
+There is no project-level license file and at least one package has no
+`license-file`. Either add a root LICENSE/COPYING (or a root package
+`license-file`), or give every package its own `license-file`. If every package
+already has one, the script proceeds with a note.
+
+### `NOTICE not a regular file: ...`
+
+`NOTICE` is a directory, a broken symlink, or another non-regular file. Replace
+it with a regular file or a symlink to one. The script will not write through a
+directory or overwrite a broken link.
+
+### `two license files would be copied as '<name>'`
+
+Two root license files have the same basename but different paths (for example
+`LICENSE` and `legal/LICENSE`). Copying both to a member would collide. Choose
+the project license files deliberately, rename the extra one, or use
+`SKIP_LICENSE_COPY=1`.
+
+### `package directory is outside PROJECT_ROOT`
+
+A workspace member resolves outside the project root, or `PROJECT_ROOT` points
+at the wrong directory. Confirm the member is intentional; the script would
+otherwise copy license files outside the repository. Set `PROJECT_ROOT` to the
+workspace root.
+
+### `license-file is outside PROJECT_ROOT`
+
+The package's license file is outside the repository. Cargo may still package
+it, but it is unusual. Confirm the path and that the file is included in
+`cargo package --list`.
+
+### `license "<member>" differs from root package "<root>"`
+
+A package declares a different license expression than the root package. This
+is a warning, not a failure: mixed-license workspaces are valid. Confirm whether
+it is intentional; if it is a per-package license, keep `license-file` or a
+matching license expression so the artifact is clear.
+
+### A root `LICENSE-THIRD-PARTY` / `LICENSE.vendor` is copied everywhere
+
+The script matches `LICENSE*` at the root because those are conventional project
+license names. A third-party attribution file with such a name is not the
+project license. Curate the root files, rename it, or use
+`SKIP_LICENSE_COPY=1` and manage the copies yourself. The script cannot know the
+legal meaning of every file name.
+
+### A custom root license name is not picked up
+
+Set `license-file` in the root package's `Cargo.toml` (or in
+`[workspace.package]` for a virtual workspace). The script reads metadata, not
+file-name guesses, and will include a custom path such as `legal/TERMS.md`.
+Without a declared `license-file`, name the file `LICENSE*` or `COPYING*`.
+
+### Windows drive-letter paths or spaces in the path
+
+The script converts cargo's `C:\...` paths to physical POSIX paths and quotes
+all paths, so spaces and drive letters are supported under Git Bash. Do not
+run it from PowerShell directly; use Git Bash or WSL. A path that contains a
+literal tab or newline is not supported.
 
 ### A package's LICENSE was overwritten
 

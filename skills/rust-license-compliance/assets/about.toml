@@ -24,7 +24,8 @@ accepted = [
     "Zlib",
 ]
 
-# Must match deny.toml [graph].targets.
+# Must match deny.toml [graph].targets, derived from the repository's actual
+# release/CI matrix. This sample list is not a default.
 targets = [
     "x86_64-unknown-linux-gnu",
     "aarch64-unknown-linux-gnu",

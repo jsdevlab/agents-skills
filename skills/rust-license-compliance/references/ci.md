@@ -18,6 +18,7 @@ or pulling a Docker image.
 
 ## Contents
 
+- [Adapt to the existing repository](#adapt-to-the-existing-repository)
 - [Pinned versions](#pinned-versions)
 - [Why install-action](#why-install-action)
 - [Check workflow](#check-workflow)
@@ -28,6 +29,27 @@ or pulling a Docker image.
 - [Determinism](#determinism)
 - [Monorepos](#monorepos)
 - [SARIF and code scanning](#sarif-and-code-scanning)
+
+## Adapt to the existing repository
+
+The YAML below assumes GitHub Actions and a `main` branch. Before copying it:
+
+- Detect the default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`,
+  or read the existing workflows) and replace `main` in `on.push.branches`,
+  `if: github.ref == 'refs/heads/main'`, and any PR base.
+- Inspect existing workflow files and jobs. Add these jobs to the existing CI
+  file, or use a new file with a non-conflicting name. Do not duplicate tests or
+  dependency jobs that already run.
+- If the repository uses GitLab CI, Buildkite, or another system, translate the
+  commands and permissions. The sync PR becomes a merge request. Do not create
+  `.github/workflows` for a repository that does not use GitHub Actions.
+- Reuse the repository's runner OS, Rust toolchain/MSRV, features, targets, and
+  cache. The examples' `1.90.0` and six-target lists are illustrative.
+- Preserve existing permissions and secrets. The check jobs need
+  `contents: read`; the sync job needs write only on trusted pushes.
+- If branch protection requires checks on the sync PR, remember that a PR
+  created with the default `GITHUB_TOKEN` does not trigger workflows; use a
+  GitHub App token or a PAT.
 
 ## Pinned versions
 
@@ -334,6 +356,9 @@ Notes:
   includes dependency manifests, the lockfile, the cargo-about config, license
   files, NOTICE, and the generation script. Add any other input the script reads
   (for example a custom `NOTICE_JQ` file).
+- A custom root `license-file` such as `legal/TERMS.md` is copied under its
+  basename. Add that path to `paths` and the copied basename (for example
+  `**/TERMS.md`) to `add-paths`; otherwise the sync PR misses it.
 - If the repository uses a `NOTICE` filename or a `COPYING` convention different
   from the script's output, adjust the script, the `paths` filter, and
   `add-paths` together.

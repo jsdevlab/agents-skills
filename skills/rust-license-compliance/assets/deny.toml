@@ -9,7 +9,8 @@
 # Run locally: cargo deny check
 
 [graph]
-# The platforms this project ships. Keep identical to about.toml `targets`.
+# The platforms this project ships. Replace this sample list with the
+# repository's actual release/CI matrix. Keep identical to about.toml `targets`.
 targets = [
     "x86_64-unknown-linux-gnu",
     "aarch64-unknown-linux-gnu",

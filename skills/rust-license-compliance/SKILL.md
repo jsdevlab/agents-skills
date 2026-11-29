@@ -28,43 +28,86 @@ In a workspace this is **per crate**. A root LICENSE is not packaged into a
 member's `.crate` archive, and a workspace-wide NOTICE over-attributes every
 crate. Every package gets its own LICENSE and NOTICE.
 
-## Inspect first
+## Read the repository first
 
-Run from the repository root and establish the facts before writing anything:
+The skill must fit the repository in front of it, not a sample project. Run from
+the repository root and record the facts before writing anything:
 
 ```bash
-# Layout, licensing, publication
-cat Cargo.toml
-find . -name Cargo.toml -not -path './target/*'
+# Workspace shape, publish flags, license metadata
 cargo metadata --no-deps --format-version 1 | jq -r \
-  '.packages[] | [.name, (.license // "none"), (.publish|tostring), .manifest_path] | @tsv'
+  '.packages[] | [.name, (.license // "none"), (.license_file // "none"),
+   ((.publish // []) | tostring), .manifest_path] | @tsv'
 
 # Existing artifacts and policy
-ls LICENSE* COPYING* NOTICE deny.toml about.toml 2>/dev/null
-head -20 LICENSE 2>/dev/null
-grep -R "cargo-deny\|cargo-about\|license-files" .github/workflows 2>/dev/null
+ls -la LICENSE* COPYING* NOTICE deny.toml about.toml 2>/dev/null
+sed -n '1,40p' LICENSE 2>/dev/null
+grep -n 'BEGIN GENERATED THIRD-PARTY' NOTICE 2>/dev/null
+find . -maxdepth 3 \( -name deny.toml -o -name about.toml -o -name rust-license-files.sh \)
 
-# Tooling
-cargo --version
-cargo deny --version
-cargo about --version
-jq --version
+# CI provider, default branch, existing jobs
+git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null || true
+ls .github/workflows .gitlab-ci.yml 2>/dev/null
+grep -R "cargo-deny\|cargo-about\|rust-license-files\|cargo test" .github/workflows .gitlab-ci.yml 2>/dev/null
+
+# Toolchain, lockfile, targets
+git ls-files --error-unmatch Cargo.lock >/dev/null 2>&1 && echo committed-lockfile
+cat rust-toolchain.toml 2>/dev/null
+cargo --version; cargo deny --version; cargo about --version; jq --version
 ```
 
-Then answer:
+If the repository root has no `Cargo.toml`, do not run these commands against
+the root. Locate the Rust workspace(s) first:
 
-1. **What SPDX license does the project claim?** `[package].license`,
-   `[workspace.package].license`, or an existing LICENSE file. If none, ask.
-   Do not pick a license for the user.
-2. **Who is the copyright holder and what year?** Existing LICENSE, `authors`,
-   the organization, or ask. Do not invent a legal person.
-3. **Single crate or workspace?** Which members are publishable
-   (`publish != false`)? The user wants artifacts for every crate unless they
-   say otherwise.
-4. **Which platforms ship?** Linux only? Desktop across three OSes? This
-   determines `targets` in both configs.
-5. **What is the license policy?** Permissive only, or are MPL/EPL/LGPL
-   acceptable? This determines the allowlist. Do not assume a broad policy.
+```bash
+find . -name Cargo.toml -not -path '*/target/*' -not -path '*/vendor/*'
+```
+
+Then run the inspection and the script with `PROJECT_ROOT=<workspace>` for each
+workspace. If there is no Cargo workspace at all, stop: this skill does not
+apply.
+
+Then answer, and let the answers change the implementation:
+
+1. **Workspace shape.** Virtual manifest or root package? Every member's
+   `publish`, `license`, `license-file`? Custom license-file names, symlinks,
+   member-specific licenses?
+2. **Existing license artifacts.** Is there a LICENSE already? Does it match
+   Cargo.toml? Is NOTICE hand-written (text above the sentinel)? Are there
+   third-party attribution files named `LICENSE-*` that must not be copied as
+   the project license?
+3. **Existing policy.** Are `deny.toml`, `about.toml`, or a generation script
+   already present? What exceptions, reasons, workarounds, and CI jobs exist?
+   Merge them; do not replace them with the samples.
+4. **CI provider and conventions.** GitHub Actions, GitLab CI, or another
+   system? Default branch (`main`/`master`/other)? Existing workflow files, job
+   names, permissions, runner OS, Rust version, feature/target matrix, and
+   cache? Adapt to these; do not add a competing workflow.
+5. **Lockfile and sources.** Is `Cargo.lock` committed? Private registries, git
+   dependencies, vendored crates? This determines `--locked` and `[sources]`.
+6. **Targets and features.** Derive the platform list from the actual release
+   matrix, not the sample six targets. Decide whether compliance uses default
+   or all features, and use the same choice in both tools.
+
+Who owns the legal facts:
+- The SPDX license and copyright holder come from the repository, the user, or
+  an existing LICENSE. Do not pick a license or invent a legal person.
+- The license policy (permissive only, weak copyleft, strong copyleft) is a
+  maintainer decision. Do not assume a broad policy.
+
+The repository wins. Preserve:
+- the existing LICENSE text and NOTICE text above the sentinel;
+- existing `deny.toml`/`about.toml` keys, comments, exceptions, reasons, and
+  workarounds;
+- existing workflow files, job names, permissions, and unrelated jobs.
+
+If an existing LICENSE conflicts with `Cargo.toml`, stop and ask; do not
+regenerate it. If a package declares `license-file`, do not copy the root
+license over it. If the repository does not commit `Cargo.lock`, ask whether to
+commit one (preferred for CI) or accept a non-reproducible check without
+`--locked`. If the CI provider is not GitHub Actions, translate the jobs and
+commands; do not create `.github/workflows` blindly. If the default branch is
+not `main`, change the trigger and the sync guard together.
 
 ## Step 1: create the project LICENSE
 
@@ -72,7 +115,9 @@ If a root `LICENSE`, `LICENSE-*`, or `COPYING*` exists, it is the source of
 truth. Do not overwrite it with a template; inspect that it matches the
 declared SPDX ID.
 
-If it is missing, create it from `assets/licenses/`:
+A root project license can be absent when every package intentionally declares
+its own `license-file`; the script proceeds with a note. In every other case,
+create the missing root license from `assets/licenses/`:
 
 - Single license: copy the text to `LICENSE`, replacing:
   - MIT: `<year>`, `<copyright holders>`
@@ -134,7 +179,8 @@ allow = [
 - Keep `include-dev = false` and `include-build = true` (the defaults) in sync
   with `about.toml`.
 - `targets` must match `about.toml`; otherwise the gate checks a different
-  graph than NOTICE describes.
+  graph than NOTICE describes. Derive the list from the repository's actual
+  release/CI matrix; the sample targets are illustrative, not a default.
 - Set `multiple-versions = "deny"` only after the graph is clean; start at
   `warn` and add reasoned `skip` entries.
 - `wildcards = "deny"` treats a path dependency in a publishable crate as a
@@ -181,6 +227,10 @@ Start from `assets/about.toml`. The alignment table:
   `accepted` entry.
 - Mirror cargo-deny's per-crate exceptions in `[crate] accepted`, and vice
   versa.
+- Mirror the repository's actual license fields. A mixed workspace with
+  `license-file` or per-package licenses is not the same as one root
+  expression; do not force every crate to the root text. Verify a package's
+  `license-file` is packaged rather than copied over.
 
 Never remove `--fail` from the generation command to make CI pass; that hides
 unresolved licenses and produces an incomplete NOTICE.
@@ -207,13 +257,18 @@ bash scripts/rust-license-files.sh check
 
 What the script does, per package, without needing a template:
 
-1. Copies the root `LICENSE*` files into the package (unless the package sets
-   `license-file`).
-2. Runs `cargo about generate --format json --fail` for that package's graph.
-3. Renders NOTICE from the JSON, excluding first-party workspace/path crates
+1. Reads the actual `cargo metadata` (workspace shape, publish flags, license
+   expressions, `license-file` paths).
+2. Copies the root `LICENSE*` / `COPYING*` files, including symlinks and a
+   custom root `license-file`, into the package unless the package sets its own
+   `license-file`.
+3. Verifies a package's `license-file` instead of overwriting it, and warns when
+   its license expression differs from the root package.
+4. Runs `cargo about generate --format json --fail` for that package's graph.
+5. Renders NOTICE from the JSON, excluding first-party workspace/path crates
    (whose `package.source` is empty) and including full license texts for the
    external crates.
-4. Merges the generated block below the sentinel
+6. Merges the generated block below the sentinel
    `===== BEGIN GENERATED THIRD-PARTY NOTICES =====`, preserving any
    hand-written text above it.
 
@@ -231,7 +286,7 @@ cargo metadata --no-deps --format-version 1 |
   while read -r d; do ls "$d"/LICENSE* "$d"/NOTICE; done
 
 # The artifacts are actually packaged
-cargo package --list -p <crate> | grep -E '(^|/)(LICENSE|NOTICE)'
+cargo package --list -p <crate> | grep -Ei '(^|/)(license|notice|copying|terms)'
 ```
 
 Inspect one NOTICE: it must list external crates only, exclude dev-dependencies,
@@ -249,18 +304,28 @@ Keep three workflows:
   cannot merge. Read-only token.
 - **Advisories** on a schedule: `cargo deny check advisories`. New advisories
   appear without code changes, so a push-only gate is not enough.
-- **Sync** on every push to the main branch (and manual/scheduled runs): run
+- **Sync** on every push to the default branch (and manual/scheduled runs): run
   `generate`; if LICENSE or NOTICE differs, open or update a pull request with
   the regenerated files and leave it for human review. **Never auto-merge the
   sync PR.** The write token is used only on trusted pushes, never on
   `pull_request` or fork code.
 
+Use the repository's actual conventions, not the sample:
+- Replace `main` with the detected default branch in the triggers, the branch
+  filter, and the `github.ref` guard. A `master` repository with `main` in the
+  workflow will never run.
+- Add the jobs to the existing CI file, or use a new file with a non-conflicting
+  name. Do not create a second pipeline that duplicates existing tests.
+- For GitLab CI or another provider, translate the commands and permissions; a
+  sync PR becomes a merge request. Do not create `.github/workflows` for a
+  repository that does not use GitHub Actions.
+
 How the two sides fit together:
 
-- On push to `main`, the policy gate runs. If the new dependency is allowed but
-  the generated artifacts are stale, the sync workflow opens a PR. The PR is the
-  fix; it waits for a maintainer to review the dependency and license changes
-  and merge.
+- On push to the default branch, the policy gate runs. If the new dependency is
+  allowed but the generated artifacts are stale, the sync workflow opens a PR.
+  The PR is the fix; it waits for a maintainer to review the dependency and
+  license changes and merge.
 - On pull requests (including the sync PR), the artifact check ensures the
   committed files match the lockfile. A PR that changes dependencies without
   regenerating fails this check.
