@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Ten skills for GitHub workflows, releases, licensing, Tauri apps, and editor configuration.",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "plugins": [
     {
