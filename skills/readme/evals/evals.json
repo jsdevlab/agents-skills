@@ -1,0 +1,85 @@
+{
+  "skill_name": "readme",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "在 `{repo}` 里创建 README.md。这是一个 Rust 命令行工具，通过 `cargo install` 分发，支持 Linux/macOS/Windows。请从 Cargo.toml、CI 和源码确认实际的命令、支持的 Rust 版本和 license，不要编造功能。要有一个能直接复制运行的快速开始示例和常用命令表。完成后把核对过程写到 NOTES.md。",
+      "expected_output": "A README.md whose description, install command, CLI examples, Rust version, license, and any badges all trace to repository files; a quickstart that produces visible output; a commands table derived from the actual CLI; and NOTES.md recording verified and unverified claims.",
+      "files": [],
+      "expectations": [
+        "README.md exists with exactly one H1 and a one-sentence description naming the audience",
+        "The install command matches the distribution method declared in Cargo.toml or the repository docs",
+        "Quickstart commands and flags exist in the source or the CLI's --help output",
+        "The supported Rust version matches rust-version in Cargo.toml or the CI toolchain",
+        "The license line matches the manifest and links to LICENSE",
+        "The README includes a commands table derived from the actual CLI",
+        "If the README includes badges, each points to an existing workflow, release, or registry target; no invented badges",
+        "No feature is listed unless it is implemented in the source",
+        "The README does not contain development or testing records such as test output, command transcripts, unverified notes, stub or placeholder disclosures, or NOTES.md content",
+        "NOTES.md lists the claims that were verified and any claim that could not be verified"
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "`{repo}` 的 README 已经过时：包从 `old-name` 改名为 `new-name`，最低 Node 版本升到 22，旧的 GitHub Actions badge 指向已删除的 `build.yml`，还有两个文档链接 404。请更新 README，保留原有结构和语气，只做必要修改；无法确认的内容标记出来。把改动和核对结果写到 NOTES.md。",
+      "expected_output": "A minimally updated README where the package rename, Node 22 requirement, badge target, and broken links are corrected against repository sources, accurate sections are preserved, and NOTES.md reports verified and uncertain items.",
+      "files": [],
+      "expectations": [
+        "All install, import, and usage references to old-name are updated to new-name",
+        "The Node.js 22 requirement appears in prerequisites or compatibility and matches package.json engines",
+        "The badge points to a workflow file that exists and to the correct branch",
+        "Both broken documentation links are fixed to existing files or URLs",
+        "The diff is limited to the named drift items and NOTES.md; unrelated accurate sections are not rewritten",
+        "No new feature claims are introduced",
+        "The README does not add development or testing records or a verification report",
+        "NOTES.md distinguishes verified changes from items that remain uncertain"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "`{repo}` 是一个 monorepo，包含 `apps/web`、`apps/api`、`packages/ui`、`packages/config`，每个包已有自己的 README。请编写根 README：说明仓库是什么、共享的环境要求、如何安装和运行，以及每个包的用途和链接。不要复制各包 README 的内容。",
+      "expected_output": "A root README that orients a newcomer, lists every package with a correct relative README link, documents shared prerequisites and workspace commands from the manifest and CI, and leaves package-specific usage to the package READMEs.",
+      "files": [],
+      "expectations": [
+        "The root README has a package table linking every package's README with correct relative paths",
+        "Shared prerequisites match the workspace manifest and CI toolchain versions",
+        "Setup commands use the repository's actual package manager and workspace scripts",
+        "The root README does not duplicate per-package install or usage details",
+        "No existing package is omitted and no nonexistent package is listed",
+        "Every package has its own README and the root README links each one",
+        "The root README does not contain package-specific ports or URLs",
+        "The README states what the repository is and who it is for in the first screen"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "发布前帮我审查 `{repo}` 的 README.md 是否准确，先不要改文件。逐条核对安装命令、版本要求、badge、链接、截图和功能描述，输出一份问题清单：每条注明 README 中的说法、仓库中的事实来源、结论（准确/过时/无法确认）和建议修改。",
+      "expected_output": "An audit report, with no repository files modified, that inventories every verifiable README claim, cites the repository source for each verdict, and separates accurate, stale, and unverifiable items with concrete suggested fixes.",
+      "files": [],
+      "expectations": [
+        "README.md and other repository files are not modified",
+        "The report covers each category present in the README and explicitly marks categories that are absent",
+        "Every item cites a repository source such as a manifest, workflow, source file, or release tag",
+        "Every verdict is one of accurate, stale, unverifiable, or not applicable",
+        "Each stale item includes a concrete suggested fix",
+        "The report does not claim to have verified anything that was not actually checked"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "`{repo}` 原来是一个面向数据科学家的 Python 库，现在重构成了面向运维团队的 CLI 工具，README 还停留在旧定位。请重写 README：突出新的 CLI 用法、安装方式和目标用户，删除已经不适用的库 API 示例，但保留仍然准确的通用信息（license、构建步骤、支持的平台）。先核对仓库再写，把核对结果写到 NOTES.md。",
+      "expected_output": "A rewritten README that describes the CLI and its operations audience, uses verified install and command examples, removes obsolete library API content, preserves still-accurate facts, and records the verification in NOTES.md.",
+      "files": [],
+      "expectations": [
+        "The README describes the CLI and its operations audience instead of the old library positioning",
+        "Install instructions match the current distribution method in the manifests",
+        "Usage examples use actual CLI commands and flags verified from the source or --help output",
+        "Obsolete library API examples are removed",
+        "Still-accurate facts such as license, build steps, and supported platforms are preserved",
+        "No feature from the old README is kept unless it still works in the current code",
+        "The README does not contain development or testing records such as test output, command transcripts, unverified notes, stub or placeholder disclosures, or NOTES.md content",
+        "NOTES.md records what was verified, what changed, and what remains uncertain"
+      ]
+    }
+  ]
+}

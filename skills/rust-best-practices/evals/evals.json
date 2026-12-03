@@ -1,0 +1,130 @@
+{
+  "skill_name": "rust-best-practices",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "审查 `{repo}` 的 Rust 代码，重点检查所有权与借用、错误处理、async 并发和 API 设计。仓库中至少包含一处所有权/克隆问题和一处错误处理问题，且基线可以编译。先输出按严重程度排序的问题清单：每条给出文件/函数、问题、修复建议和验证方式。然后把最严重的 3 个问题修好，运行 fmt、clippy 和测试，说明验证结果。",
+      "expected_output": "A severity-ranked review that cites concrete files/functions, explains each defect, and proposes fixes; the top three issues are fixed, the code compiles, no new clippy warnings are introduced, and the existing tests still pass.",
+      "files": [],
+      "expectations": [
+        "The review cites concrete files and functions, not generic advice",
+        "Findings are ordered by severity, with correctness and soundness before style",
+        "The review identifies at least one ownership or cloning issue and one error-handling issue",
+        "The top three fixes preserve behavior and are accompanied by tests or an explanation of the existing coverage",
+        "cargo fmt --check passes after the fixes, the fixes introduce no new clippy warnings relative to the baseline, and cargo test passes",
+        "No .unwrap()/.expect() is introduced on recoverable I/O, parsing, or user input",
+        "No lock guard is held across .await in async code",
+        "The final report distinguishes verified checks from anything that could not be run"
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "为 `{repo}` 设计并实现一个 Rust 库的公开 API：订单查询服务，使用 UserId 和 OrderId，支持分页和可选过滤，构造可失败，定义库错误类型。要求公开 API 可扩展、不泄漏无关第三方类型，并为公开项写 rustdoc 和测试。不要过度抽象。",
+      "expected_output": "A small, typed public API with newtypes, typed errors, fallible construction, documented public items, and tests; no unnecessary generics or trait objects, and no third-party types leaking from the public surface.",
+      "files": [],
+      "expectations": [
+        "UserId and OrderId are distinct newtypes, not bare integers",
+        "The API returns a typed library error rather than Box<dyn Error> or a string",
+        "Construction and query functions validate inputs and do not use unwrap on user input",
+        "The public surface is minimal and internal helpers use pub(crate) or private visibility",
+        "Public enums or structs that may grow use #[non_exhaustive] where appropriate",
+        "If a builder is used, its methods are #[must_use] and build() validates the configuration",
+        "Every public item has a rustdoc comment, including # Errors where applicable",
+        "Unit or integration tests cover success and failure paths",
+        "cargo clippy and cargo test pass without warnings"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "`{repo}` 中有一段 Rust 代码为了通过借用检查大量 clone，并且尝试返回引用局部变量。请重构：尽量借用，必要时使用 Cow 或持有所有权，消除不必要的 clone，保持行为不变，并补充测试证明行为一致。",
+      "expected_output": "A behavior-preserving refactor that removes unnecessary clones, replaces dangling-reference attempts with owned data or Cow, uses borrowed parameter types, and passes the existing and new tests.",
+      "files": [],
+      "expectations": [
+        "The refactor removes the borrow-checker-driven clones without changing observable behavior",
+        "Functions that return data derived from a local value return owned data or a Cow, not a dangling reference",
+        "Parameters use &str, &[T], or &Path instead of &String, &Vec<T>, or &PathBuf where a borrow is enough",
+        "No unsafe block is introduced to bypass the borrow checker",
+        "Tests cover the refactored behavior, including the previous edge cases",
+        "cargo test and cargo clippy pass"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "`{repo}` 的 async 服务在高负载下偶发卡死和内存持续增长。请检查并修复：阻塞调用、锁跨 await、无界 channel、缺少取消或超时、spawn 任务泄漏。保持现有行为，添加回归测试。",
+      "expected_output": "An async review and fix that removes executor blocking, drops locks before awaiting, bounds channels, adds cancellation/timeouts, and joins or cancels spawned tasks; tests cover the failure modes.",
+      "files": [],
+      "expectations": [
+        "Blocking calls inside async code are moved to spawn_blocking or a dedicated worker",
+        "No std::sync lock guard is held across .await",
+        "Channels between producers and consumers are bounded, with an explicit overload policy",
+        "Long-running work has a timeout or cooperative cancellation path",
+        "Spawned tasks are tracked (JoinSet or equivalent) and do not leak on shutdown",
+        "The fix preserves behavior and adds regression tests for the failure modes",
+        "cargo test and cargo clippy pass"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "`{repo}` 的 Rust 服务在高负载下 CPU 和内存偏高。请先说明如何建立基线并定位热点，再做优化：减少不必要的 clone 和分配、改用惰性 iterator、预分配容量、处理大 enum variant、检查 release profile。给出前后对比，不能改善就回退。",
+      "expected_output": "A measurement-first performance pass with a baseline, a named hot spot, targeted allocation/iterator/layout fixes, a before/after benchmark, and a revert if the change does not help.",
+      "files": [],
+      "expectations": [
+        "The response establishes a baseline before changing code",
+        "The optimization targets a measured hot spot rather than a guessed one",
+        "The fix removes at least one unnecessary allocation, clone, or intermediate collect",
+        "Large enum variants are boxed or the response explains why boxing is unnecessary",
+        "Release profile changes are justified and their trade-offs are stated",
+        "The response includes a before/after measurement and reverts any change that does not improve it, or states that every retained change improved the measurement",
+        "No unsafe is introduced without a safety argument and a benchmark",
+        "cargo test and cargo clippy pass"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "为 `{repo}` 建立 Rust 项目规范：合理的 workspace 布局、Cargo 元数据、MSRV、features、workspace lints、CI（fmt/clippy/test/doc/MSRV），以及包含 unsafe 代码时的 Miri。不要为了“整洁”过度拆分 crate。",
+      "expected_output": "A pragmatic project setup with a justified crate/module split, complete Cargo metadata, declared and tested MSRV, additive features, shared lints, and a CI command sequence covering formatting, lints, tests, docs, and Miri where applicable.",
+      "files": [],
+      "expectations": [
+        "The crate/module split is justified; small projects are not split into unnecessary crates",
+        "Cargo.toml includes edition, rust-version, description, license, and repository as applicable",
+        "Features are additive and documented, with optional dependencies behind features",
+        "Workspace lints are configured once and inherited by members",
+        "CI runs fmt, clippy, tests, doc tests, cargo doc, and the MSRV check",
+        "Miri is included when the project contains unsafe code",
+        "Dependency and advisory checks are included or explicitly noted as optional",
+        "The response explains the MSRV policy and how to test it"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "`{repo}` 有一段 unsafe 的 FFI 包装代码。请审查其 soundness：SAFETY 注释、# Safety 文档、MaybeUninit 初始化、Send/Sync、panic 跨 FFI 边界、指针所有权和对齐。修复发现的问题，添加测试，并说明如何用 Miri 验证纯 Rust 部分、以及 FFI 边界用什么工具验证。",
+      "expected_output": "A soundness review and fix that documents every unsafe invariant, shrinks unsafe blocks, removes uninitialized or aliasing hazards, prevents panics from crossing the FFI boundary, and verifies the result with tests and Miri.",
+      "files": [],
+      "expectations": [
+        "Every unsafe block has a SAFETY comment stating the actual invariant",
+        "Every unsafe fn has a # Safety rustdoc section listing caller obligations",
+        "MaybeUninit values are fully initialized before assume_init",
+        "Manual Send/Sync implementations are either removed or justified with documented invariants",
+        "Panics do not cross the extern C boundary; they are caught and translated to an error code",
+        "Pointer ownership, nullability, and alignment at the FFI boundary are documented and checked",
+        "The response explains that Miri requires nightly and cannot execute real FFI calls, and proposes Miri for the pure-Rust subset plus sanitizers, fuzzing, or C-side tests for the boundary",
+        "The report names each safe wrapper's input domain and the invariant it enforces, and shows that no safe constructor or method can create an invalid state"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "`{repo}` 有一个已报告的 bug：`parse_port` 接受 0 或大于 65535 的端口。请按 TDD 修复：先写一个失败的回归测试，再实现最小修复，保持现有测试通过，并补充边界用例。",
+      "expected_output": "A TDD fix with a failing regression test first, a minimal implementation, all tests green, boundary coverage, and no weakening of existing tests.",
+      "files": [],
+      "expectations": [
+        "A regression test for the reported bug is added before the implementation change",
+        "The new test fails before the fix for the right reason (the bug is reproduced)",
+        "The implementation is minimal and the existing tests still pass",
+        "Boundary cases (0 and 65536, or the type's maximum plus one) are covered",
+        "No existing test is weakened, skipped, or deleted",
+        "cargo test and cargo clippy pass",
+        "The response explains the red-green-refactor sequence and any remaining edge cases"
+      ]
+    }
+  ]
+}

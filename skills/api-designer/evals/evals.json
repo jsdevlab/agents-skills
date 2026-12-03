@@ -1,0 +1,103 @@
+{
+  "skill_name": "api-designer",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "为 `{repo}` 设计一个订单管理 API 的接口数据结构，并写出 OpenAPI 3.1：资源、ID、时间戳、金额、枚举、请求/响应 schema、分页和错误。要求所有字段遵循同一套约定，不能用 float 表示金额，不能用 OpenAPI 3.0 的 nullable。",
+      "expected_output": "A consistent OpenAPI 3.1 contract with opaque string IDs, RFC 3339 UTC timestamps, minor-unit money plus currency, stable string enums, separated read/create/update schemas, cursor or offset pagination with limits, and RFC 9457 errors.",
+      "files": [],
+      "expectations": [
+        "The OpenAPI document uses openapi: 3.1.0 and contains no nullable: true",
+        "IDs are opaque strings and the same ID type is used for the same resource everywhere",
+        "Timestamps are RFC 3339 UTC strings and money uses integer minor units plus an ISO 4217 currency, never a float",
+        "One JSON casing is used consistently across properties and parameters",
+        "Read, create, and update schemas are distinct; server-managed fields are readOnly",
+        "Collection responses use data plus pagination with a default and maximum limit",
+        "Errors use an RFC 9457 Problem schema with application/problem+json",
+        "Every schema and error response has at least one example",
+        "The specification passes OpenAPI linting or the report states which validator was unavailable"
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "`{repo}` 的 API 字段风格不一致：有的用 `user_id`，有的用 `createdAt`；集合有的返回裸数组，有的返回 `{items}`；错误有的是 `{error:{code,message}}`，有的是 `{message}`。请制定一套统一规范并给出迁移方案，尽量保持向后兼容。",
+      "expected_output": "A documented wire convention, a single response envelope and error contract, and a migration plan that distinguishes compatible changes from breaking changes requiring a version or deprecation.",
+      "files": [],
+      "expectations": [
+        "The response chooses one JSON casing and applies it to properties and parameters",
+        "The response standardizes on one collection envelope and one error shape",
+        "The migration plan identifies which changes are breaking and which are additive",
+        "Bare-array collections are migrated with a version or a dual-response strategy, not silently changed",
+        "Errors are standardized on RFC 9457 Problem Details or a typed equivalent with stable codes",
+        "The plan includes deprecation or versioning where required and does not claim compatibility it cannot provide",
+        "Before/after payload examples are included"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "为 `{repo}` 的大集合端点设计分页、过滤和排序：数据持续变化，需要稳定结果，客户端使用无限滚动。请给出请求/响应 schema、cursor 结构、limit 默认值和最大值、排序 tiebreaker，以及空页/末页/非法 cursor/过期 cursor 的处理。",
+      "expected_output": "A cursor-based pagination contract with an opaque cursor containing the sort key and a unique tiebreaker, bounded limits, whitelisted filters and sorts, and defined edge-case behavior.",
+      "files": [],
+      "expectations": [
+        "The response chooses cursor pagination and explains why offset is unsuitable for this dataset",
+        "The cursor is opaque to clients and includes the sort key plus a unique tiebreaker",
+        "The request has a default limit and a maximum limit, and over-limit values are rejected or documented clamping",
+        "The response has data plus a pagination object with next_cursor and has_more",
+        "Sorting is whitelisted and always includes the unique tiebreaker",
+        "Filters are whitelisted and applied before pagination",
+        "Empty page, last page, invalid cursor, and expired cursor behavior are defined",
+        "Total count is omitted by default or explicitly optional"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "为 `{repo}` 设计统一的错误响应规范：RFC 9457、验证错误、请求 ID、HTTP 状态码映射和重试提示。给出 Problem schema，以及 400、401、409、429、503 五个示例；不能泄露堆栈、SQL、内部路径或个人信息。",
+      "expected_output": "A reusable RFC 9457 Problem schema with standard and extension members, validation error details, status mapping, request IDs, and retry guidance, illustrated with the four requested examples.",
+      "files": [],
+      "expectations": [
+        "The error response uses application/problem+json and the RFC 9457 members type, title, status, detail, and instance",
+        "Validation errors include an errors array with a pointer or field, a stable code, and a message",
+        "HTTP status codes are mapped consistently (400/401/409/429 at minimum) and status matches the HTTP response",
+        "Every error includes a safe request_id",
+        "429 and 503 include Retry-After or equivalent retry guidance",
+        "No stack traces, SQL, internal paths, secrets, or personal data appear in the examples",
+        "The error type and code are stable and locale-independent",
+        "The four requested examples are present and realistic"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "`{repo}` 计划做以下改动：给响应加字段、给枚举加值、把 `name` 拆成 `first_name`/`last_name`、把金额从元改为分、把可选字段改为必填。请逐项判断是否 breaking，并给出兼容、版本和弃用方案。",
+      "expected_output": "A change-by-change compatibility assessment that distinguishes additive changes from breaking ones, with a versioning, deprecation, and migration plan for the breaking changes.",
+      "files": [],
+      "expectations": [
+        "Adding a response field is classified as safe only if clients are documented to ignore unknown fields",
+        "Adding an enum value is identified as potentially breaking for exhaustive response clients",
+        "Splitting name into first_name/last_name is classified as breaking and given a version or migration path",
+        "Changing money from yuan to cents is classified as breaking and given a version or migration path",
+        "Making an optional field required is classified as breaking and given a version or migration path",
+        "The plan includes Deprecation, Sunset, and successor-version Link headers or an equivalent deprecation mechanism",
+        "The deprecation mechanism uses the RFC 9745 date form (Deprecation: @<unix-seconds>), not the obsolete Deprecation: true, and RFC 8594 Sunset",
+        "A migration guide with before/after payloads is included",
+        "No breaking change is presented as backward-compatible without qualification"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "审查 `{repo}` 的 OpenAPI 3.1 文档，找出不符合 3.1 和接口数据结构规范的问题：nullable、exclusiveMinimum、required、additionalProperties、examples、错误响应、分页、命名，以及 Location/Retry-After 等头字段。输出问题清单和修复建议。",
+      "expected_output": "A prioritized OpenAPI 3.1 review that catches dialect errors, schema-precision problems, missing error and pagination contracts, header-schema errors, and naming inconsistencies, with concrete fixes.",
+      "files": [],
+      "expectations": [
+        "The review identifies nullable: true as OpenAPI 3.0 syntax and replaces it with a type array",
+        "The review identifies boolean exclusiveMinimum/exclusiveMaximum as invalid in 3.1 and replaces them with numeric bounds",
+        "The review checks required against actual key presence and nullability",
+        "The review checks additionalProperties and recommends false for closed objects",
+        "The review checks that examples exist for schemas and error responses",
+        "The review checks that collections are paginated and error responses use RFC 9457",
+        "The review checks that Location headers use uri-reference or an absolute URI and that Retry-After is modeled as delay-seconds or an HTTP-date",
+        "The review checks casing consistency across properties and parameters",
+        "The review avoids false positives and cites the specific schema or operation for each finding"
+      ]
+    }
+  ]
+}

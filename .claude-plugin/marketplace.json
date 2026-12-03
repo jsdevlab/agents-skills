@@ -5,17 +5,21 @@
     "url": "https://github.com/jsdevlab"
   },
   "metadata": {
-    "description": "Ten skills for GitHub workflows, releases, licensing, Tauri apps, and editor configuration.",
-    "version": "0.4.0"
+    "description": "Thirteen skills for API design, README authoring and maintenance, Rust best practices, GitHub workflows, releases, licensing, Tauri apps, and editor configuration.",
+    "version": "0.7.0"
   },
   "plugins": [
     {
       "name": "agents-skills",
       "source": "./",
-      "description": "Ten skills for GitHub workflows, releases, licensing, Tauri apps, and editor configuration.",
+      "description": "Thirteen skills for API design, README authoring and maintenance, Rust best practices, GitHub workflows, releases, licensing, Tauri apps, and editor configuration.",
       "category": "development",
       "tags": [
         "skills",
+        "api-design",
+        "openapi",
+        "rest",
+        "json-schema",
         "github",
         "dependabot",
         "editorconfig",
@@ -23,7 +27,12 @@
         "changesets",
         "tauri",
         "license",
+        "readme",
+        "documentation",
+        "markdown",
         "rust",
+        "rust-best-practices",
+        "idiomatic-rust",
         "cargo-deny",
         "cargo-about",
         "compliance",

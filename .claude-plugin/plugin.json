@@ -1,7 +1,7 @@
 {
   "name": "agents-skills",
-  "version": "0.4.0",
-  "description": "Ten skills for GitHub workflows, releases, licensing, Tauri apps, and editor configuration.",
+  "version": "0.7.0",
+  "description": "Thirteen skills for API design, README authoring and maintenance, Rust best practices, GitHub workflows, releases, licensing, Tauri apps, and editor configuration.",
   "author": {
     "name": "jsdevlab",
     "url": "https://github.com/jsdevlab"
@@ -11,6 +11,10 @@
   "license": "MIT",
   "keywords": [
     "skills",
+    "api-design",
+    "openapi",
+    "rest",
+    "json-schema",
     "github",
     "dependabot",
     "editorconfig",
@@ -18,7 +22,12 @@
     "changesets",
     "tauri",
     "license",
+    "readme",
+    "documentation",
+    "markdown",
     "rust",
+    "rust-best-practices",
+    "idiomatic-rust",
     "cargo-deny",
     "cargo-about",
     "compliance",

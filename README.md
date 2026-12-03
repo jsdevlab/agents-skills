@@ -15,6 +15,7 @@ npx skills add jsdevlab/agents-skills
 ### A specific skill
 
 ```bash
+npx skills add jsdevlab/agents-skills --skill api-designer
 npx skills add jsdevlab/agents-skills --skill changesets
 npx skills add jsdevlab/agents-skills --skill editorconfig
 npx skills add jsdevlab/agents-skills --skill github-dependabot
@@ -22,7 +23,9 @@ npx skills add jsdevlab/agents-skills --skill github-issue-templates
 npx skills add jsdevlab/agents-skills --skill github-labels
 npx skills add jsdevlab/agents-skills --skill github-pr-templates
 npx skills add jsdevlab/agents-skills --skill license
+npx skills add jsdevlab/agents-skills --skill readme
 npx skills add jsdevlab/agents-skills --skill release-plz
+npx skills add jsdevlab/agents-skills --skill rust-best-practices
 npx skills add jsdevlab/agents-skills --skill rust-license-compliance
 npx skills add jsdevlab/agents-skills --skill tauri-v2
 ```
@@ -39,8 +42,8 @@ npx skills add ./skills --skill changesets # one skill
 
 ### As a Claude Code plugin
 
-This repository is also a Claude Code plugin. All ten skills under `skills/` are
-auto-discovered.
+This repository is also a Claude Code plugin. All thirteen skills under `skills/`
+are auto-discovered.
 
 ```bash
 /plugin marketplace add jsdevlab/agents-skills
@@ -79,6 +82,7 @@ still installs the latest stable Rust.
 
 | Skill | What it does | Requirements |
 | --- | --- | --- |
+| [`api-designer`](skills/api-designer/SKILL.md) | Design, standardize, review, and evolve REST/JSON API data structures: field naming and casing, IDs, timestamps, money, enums, nullability, request/response schemas, pagination, RFC 9457 errors, versioning, and OpenAPI 3.1 contracts. | An API surface or OpenAPI document to review; optional Redocly/Spectral/Prism and oasdiff for validation |
 | [`changesets`](skills/changesets/SKILL.md) | Create, version, and publish npm packages with Changesets: semver bumps, changelogs, `changeset version` / `changeset publish`, `changesets/action@v2` CI with npm trusted publishing, prereleases, and snapshots. | Node.js 22.11+, 24, or 26+; `@changesets/cli` v3; pnpm `>=10`, npm `>=10.9`, or yarn `>=4.5.2` |
 | [`editorconfig`](skills/editorconfig/SKILL.md) | Create and maintain `.editorconfig` files that match a repository's languages and formatters: indentation, line endings, charset, trailing whitespace, final newlines, glob sections, monorepo overrides, Markdown/Makefile/Go exceptions, and alignment with Prettier, rustfmt, gofmt, and Black. Includes `editorconfig-checker` CI/pre-commit validation. | A repository whose editors or formatters need a shared baseline; optional `editorconfig-checker` v4 and Go/Docker for CI |
 | [`github-dependabot`](skills/github-dependabot/SKILL.md) | Configure and operate GitHub Dependabot: `.github/dependabot.yml`, version and security updates, grouped and multi-ecosystem updates, schedules and cooldowns, monorepo directories, private registries, PR customization, and comment commands. | A GitHub repository with dependency manifests; repository settings access to enable alerts and security updates |
@@ -86,7 +90,9 @@ still installs the latest stable Rust.
 | [`github-labels`](skills/github-labels/SKILL.md) | Design and sync GitHub labels as code: type/status/priority/area taxonomy, colors and descriptions, `gh label` commands, `.github/labels.yml`, and a pinned label-sync workflow with dry-run and safe deletion rules. Pairs with `github-issue-templates`. | GitHub repository write access; optional `gh` CLI; GitHub Actions for automatic sync |
 | [`github-pr-templates`](skills/github-pr-templates/SKILL.md) | Design GitHub pull request templates from the repository's review workflow: a default `pull_request_template.md`, multiple templates under `.github/PULL_REQUEST_TEMPLATE/`, query-parameter links, project-specific test plans, issue links, breaking-change notes, and honest handling of labels and checkboxes. Pairs with `github-issue-templates`, `github-labels`, `changesets`, and `release-plz`. | A GitHub repository with pull requests enabled |
 | [`license`](skills/license/SKILL.md) | Check and fix license headers and audit dependency licenses with Apache SkyWalking Eyes (`license-eye`): `.licenserc.yaml` configuration, `header check/fix/diff`, `dependency resolve/check`, LICENSE summaries, and GitHub Actions integration. | `license-eye` binary (release archive, `go install`, Homebrew, or Docker); Go 1.27+ if installing from source; Go, Maven, Node/npm/pnpm, Cargo, or Ruby toolchains for dependency checks |
+| [`readme`](skills/readme/SKILL.md) | Write, rewrite, audit, and maintain project READMEs: choose sections by project type, write a clear tagline and copy-pasteable quickstart, keep monorepo package READMEs linked rather than duplicated, remove stale badges and development records, and verify commands, links, versions, and screenshots. | A repository with manifests, source, and CI to check claims against; optional `lychee` and `markdownlint-cli2` for validation |
 | [`release-plz`](skills/release-plz/SKILL.md) | Automate Rust releases with release-plz: release PRs from conventional commits, version bumps, changelogs, `cargo publish`, git tags, and GitHub/GitLab/Gitea releases. Covers `release-plz.toml`, release strategies, and CI setup with the GitHub Action or GitLab CI component. | release-plz 0.4.3+; Rust toolchain; GitHub Actions or GitLab CI; a cargo registry token for publishing |
+| [`rust-best-practices`](skills/rust-best-practices/SKILL.md) | Write, review, refactor, and diagnose idiomatic Rust: ownership and borrowing, lifetimes, error handling, type-driven API design, traits and dispatch, closures, macros/const, async/Tokio and concurrency, performance and memory, numeric safety, unsafe/FFI, testing and docs, observability, Cargo/workspace layout, lints, and MSRV. Includes a severity-ranked review table and validation commands. | Rust toolchain with rustfmt and clippy; optional nightly Miri, cargo-deny, cargo-llvm-cov, criterion, proptest, mockall, rstest, insta, and Tokio |
 | [`rust-license-compliance`](skills/rust-license-compliance/SKILL.md) | Audit Rust dependency licenses with cargo-deny (`deny.toml`), generate a project LICENSE and per-crate third-party NOTICE files with cargo-about (`about.toml`), keep the two configs aligned, and automate checks plus push-triggered regeneration PRs in CI. Covers workspace-wide LICENSE/NOTICE propagation, dual licenses, Apache NOTICE merging, permissive-only defaults, and advisory schedules. | cargo-deny 0.22+; cargo-about 0.9.3+ with the `cli` feature; bash 4.4+ and jq for the generation script; GitHub Actions with `taiki-e/install-action` for CI |
 | [`tauri-v2`](skills/tauri-v2/SKILL.md) | Build Tauri 2 desktop and mobile apps: Rust commands and IPC, state, windows, `tauri.conf.json`, capabilities/permissions/CSP, official and custom plugins, installers, signing, app stores, auto-updates, GitHub Actions CI, and Learn recipes such as splashscreen, tray, menus, and sidecars. Includes split frontend/Tauri-shell layouts for teams that do not use the official template. | Rust 1.90+ for the updater plugin; Node.js LTS for JavaScript frontends; platform WebView/build toolchain (WebKitGTK 4.1, MSVC/WebView2, or Xcode); Android Studio/Xcode for mobile |
 
@@ -104,6 +110,17 @@ The skills themselves remain under `skills/`:
 
 ```text
 skills/
+├── api-designer/
+│   ├── SKILL.md
+│   ├── evals/
+│   │   └── evals.json
+│   └── references/
+│       ├── data-modeling.md
+│       ├── request-response.md
+│       ├── pagination-filtering.md
+│       ├── errors.md
+│       ├── versioning-evolution.md
+│       └── openapi-contracts.md
 ├── changesets/
 │   ├── SKILL.md
 │   └── references/
@@ -165,6 +182,16 @@ skills/
 │       ├── dependency-licenses.md
 │       ├── ci.md
 │       └── troubleshooting.md
+├── readme/
+│   ├── SKILL.md
+│   ├── evals/
+│   │   └── evals.json
+│   └── references/
+│       ├── structure.md
+│       ├── templates.md
+│       ├── writing.md
+│       ├── updating.md
+│       └── validation.md
 ├── release-plz/
 │   ├── SKILL.md
 │   ├── evals/
@@ -176,6 +203,19 @@ skills/
 │       ├── gitlab-ci.md
 │       ├── changelog-and-semver.md
 │       └── troubleshooting.md
+├── rust-best-practices/
+│   ├── SKILL.md
+│   ├── evals/
+│   │   └── evals.json
+│   └── references/
+│       ├── ownership-and-borrowing.md
+│       ├── types-and-api-design.md
+│       ├── error-handling.md
+│       ├── async-and-concurrency.md
+│       ├── performance-and-memory.md
+│       ├── testing-and-documentation.md
+│       ├── project-layout-and-tooling.md
+│       └── unsafe-and-ffi.md
 ├── rust-license-compliance/
 │   ├── SKILL.md
 │   ├── assets/
