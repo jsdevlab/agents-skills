@@ -18,6 +18,7 @@ npx skills add jsdevlab/agents-skills
 npx skills add jsdevlab/agents-skills --skill api-designer
 npx skills add jsdevlab/agents-skills --skill changesets
 npx skills add jsdevlab/agents-skills --skill editorconfig
+npx skills add jsdevlab/agents-skills --skill git-workflow
 npx skills add jsdevlab/agents-skills --skill github-dependabot
 npx skills add jsdevlab/agents-skills --skill github-issue-templates
 npx skills add jsdevlab/agents-skills --skill github-labels
@@ -28,6 +29,10 @@ npx skills add jsdevlab/agents-skills --skill release-plz
 npx skills add jsdevlab/agents-skills --skill rust-best-practices
 npx skills add jsdevlab/agents-skills --skill rust-license-compliance
 npx skills add jsdevlab/agents-skills --skill tauri-v2
+npx skills add jsdevlab/agents-skills --skill testcontainers-go
+npx skills add jsdevlab/agents-skills --skill testcontainers-node
+npx skills add jsdevlab/agents-skills --skill testcontainers-python
+npx skills add jsdevlab/agents-skills --skill testcontainers-rust
 ```
 
 The CLI discovers every skill under `skills/`, then lets you choose the skills and
@@ -42,7 +47,7 @@ npx skills add ./skills --skill changesets # one skill
 
 ### As a Claude Code plugin
 
-This repository is also a Claude Code plugin. All thirteen skills under `skills/`
+This repository is also a Claude Code plugin. All eighteen skills under `skills/`
 are auto-discovered.
 
 ```bash
@@ -85,6 +90,7 @@ still installs the latest stable Rust.
 | [`api-designer`](skills/api-designer/SKILL.md) | Design, standardize, review, and evolve REST/JSON API data structures: field naming and casing, IDs, timestamps, money, enums, nullability, request/response schemas, pagination, RFC 9457 errors, versioning, and OpenAPI 3.1 contracts. | An API surface or OpenAPI document to review; optional Redocly/Spectral/Prism and oasdiff for validation |
 | [`changesets`](skills/changesets/SKILL.md) | Create, version, and publish npm packages with Changesets: semver bumps, changelogs, `changeset version` / `changeset publish`, `changesets/action@v2` CI with npm trusted publishing, prereleases, and snapshots. | Node.js 22.11+, 24, or 26+; `@changesets/cli` v3; pnpm `>=10`, npm `>=10.9`, or yarn `>=4.5.2` |
 | [`editorconfig`](skills/editorconfig/SKILL.md) | Create and maintain `.editorconfig` files that match a repository's languages and formatters: indentation, line endings, charset, trailing whitespace, final newlines, glob sections, monorepo overrides, Markdown/Makefile/Go exceptions, and alignment with Prettier, rustfmt, gofmt, and Black. Includes `editorconfig-checker` CI/pre-commit validation. | A repository whose editors or formatters need a shared baseline; optional `editorconfig-checker` v4 and Go/Docker for CI |
+| [`git-workflow`](skills/git-workflow/SKILL.md) | Run a disciplined Git workflow: detect the default branch, never develop on `main`/`master`, create short-lived branches, write Conventional Commits, follow PR and issue templates wherever the repository keeps them, keep commit/PR/issue/review text English, sync and rebase safely, resolve conflicts, review, merge, and clean up. | Git 2.23+; a repository with a protected default branch; optional `gh` CLI and PR/issue templates |
 | [`github-dependabot`](skills/github-dependabot/SKILL.md) | Configure and operate GitHub Dependabot: `.github/dependabot.yml`, version and security updates, grouped and multi-ecosystem updates, schedules and cooldowns, monorepo directories, private registries, PR customization, and comment commands. | A GitHub repository with dependency manifests; repository settings access to enable alerts and security updates |
 | [`github-issue-templates`](skills/github-issue-templates/SKILL.md) | Build GitHub issue forms and classic templates from project context: `bug_report.yml`, `feature_request.yml`, `config.yml`, validation, project-specific version/platform/log fields, and label references that match the repository. Pairs with `github-labels`. | A GitHub repository with Issues enabled; YAML parser for local validation |
 | [`github-labels`](skills/github-labels/SKILL.md) | Design and sync GitHub labels as code: type/status/priority/area taxonomy, colors and descriptions, `gh label` commands, `.github/labels.yml`, and a pinned label-sync workflow with dry-run and safe deletion rules. Pairs with `github-issue-templates`. | GitHub repository write access; optional `gh` CLI; GitHub Actions for automatic sync |
@@ -95,6 +101,10 @@ still installs the latest stable Rust.
 | [`rust-best-practices`](skills/rust-best-practices/SKILL.md) | Write, review, refactor, and diagnose idiomatic Rust: ownership and borrowing, lifetimes, error handling, type-driven API design, traits and dispatch, closures, macros/const, async/Tokio and concurrency, performance and memory, numeric safety, unsafe/FFI, testing and docs, observability, Cargo/workspace layout, lints, and MSRV. Includes a severity-ranked review table and validation commands. | Rust toolchain with rustfmt and clippy; optional nightly Miri, cargo-deny, cargo-llvm-cov, criterion, proptest, mockall, rstest, insta, and Tokio |
 | [`rust-license-compliance`](skills/rust-license-compliance/SKILL.md) | Audit Rust dependency licenses with cargo-deny (`deny.toml`), generate a project LICENSE and per-crate third-party NOTICE files with cargo-about (`about.toml`), keep the two configs aligned, and automate checks plus push-triggered regeneration PRs in CI. Covers workspace-wide LICENSE/NOTICE propagation, dual licenses, Apache NOTICE merging, permissive-only defaults, and advisory schedules. | cargo-deny 0.22+; cargo-about 0.9.3+ with the `cli` feature; bash 4.4+ and jq for the generation script; GitHub Actions with `taiki-e/install-action` for CI |
 | [`tauri-v2`](skills/tauri-v2/SKILL.md) | Build Tauri 2 desktop and mobile apps: Rust commands and IPC, state, windows, `tauri.conf.json`, capabilities/permissions/CSP, official and custom plugins, installers, signing, app stores, auto-updates, GitHub Actions CI, and Learn recipes such as splashscreen, tray, menus, and sidecars. Includes split frontend/Tauri-shell layouts for teams that do not use the official template. | Rust 1.90+ for the updater plugin; Node.js LTS for JavaScript frontends; platform WebView/build toolchain (WebKitGTK 4.1, MSVC/WebView2, or Xcode); Android Studio/Xcode for mobile |
+| [`testcontainers-go`](skills/testcontainers-go/SKILL.md) | Write Go integration tests with Testcontainers: postgres/redis/kafka modules, generic containers, Dockerfile builds, wait strategies, networks, `CleanupContainer`/Ryuk, TestMain, build tags, and CI. | Docker or Podman; a Go toolchain matching the module's `go` directive; optional testify |
+| [`testcontainers-node`](skills/testcontainers-node/SKILL.md) | Write Node.js/TypeScript integration tests with Testcontainers: PostgreSQL/Redis modules, `GenericContainer`, Dockerfile builds, wait strategies, networks, Docker Compose, cleanup/reuse, and CI. | Docker or Podman; Node.js 22.22+ for the current package; a test runner such as Jest or Vitest |
+| [`testcontainers-python`](skills/testcontainers-python/SKILL.md) | Write Python integration tests with Testcontainers: `PostgresContainer`/`RedisContainer`, `DockerContainer`, `DockerImage` builds, structured wait strategies, networks, Docker Compose, pytest fixtures, Ryuk, and CI. | Docker or Podman; Python 3.10+; `testcontainers` with the module extras |
+| [`testcontainers-rust`](skills/testcontainers-rust/SKILL.md) | Write Rust integration tests with Testcontainers: `testcontainers-modules`, `GenericImage`/`GenericBuildableImage`, async/blocking runners, structured wait strategies, networks, Docker Compose, RAII cleanup, and CI. | Docker or Podman; Rust 1.89+; `testcontainers` plus `testcontainers-modules` features |
 
 ## Repository layout
 
@@ -137,6 +147,16 @@ skills/
 │       ├── syntax.md
 │       ├── recipes.md
 │       └── validation.md
+├── git-workflow/
+│   ├── SKILL.md
+│   ├── evals/
+│   │   └── evals.json
+│   └── references/
+│       ├── branching-and-sync.md
+│       ├── commits.md
+│       ├── pr-and-issues.md
+│       ├── review-merge-release.md
+│       └── safety-and-recovery.md
 ├── github-dependabot/
 │   ├── SKILL.md
 │   ├── evals/
@@ -239,20 +259,56 @@ skills/
 │   │   └── troubleshooting.md
 │   └── scripts/
 │       └── rust-license-files.sh
-└── tauri-v2/
+├── tauri-v2/
+│   ├── SKILL.md
+│   ├── evals/
+│   │   └── evals.json
+│   └── references/
+│       ├── development.md
+│       ├── configuration.md
+│       ├── security.md
+│       ├── plugin-usage.md
+│       ├── plugin-development.md
+│       ├── distribution.md
+│       ├── ci.md
+│       ├── tutorials.md
+│       └── troubleshooting.md
+├── testcontainers-go/
+│   ├── SKILL.md
+│   ├── evals/
+│   │   └── evals.json
+│   └── references/
+│       ├── modules.md
+│       ├── containers-and-waiting.md
+│       ├── networking-and-compose.md
+│       └── ci-and-troubleshooting.md
+├── testcontainers-node/
+│   ├── SKILL.md
+│   ├── evals/
+│   │   └── evals.json
+│   └── references/
+│       ├── modules.md
+│       ├── containers-and-waiting.md
+│       ├── networking-and-compose.md
+│       └── ci-and-troubleshooting.md
+├── testcontainers-python/
+│   ├── SKILL.md
+│   ├── evals/
+│   │   └── evals.json
+│   └── references/
+│       ├── modules.md
+│       ├── containers-and-waiting.md
+│       ├── networking-and-compose.md
+│       └── ci-and-troubleshooting.md
+└── testcontainers-rust/
     ├── SKILL.md
     ├── evals/
     │   └── evals.json
     └── references/
-        ├── development.md
-        ├── configuration.md
-        ├── security.md
-        ├── plugin-usage.md
-        ├── plugin-development.md
-        ├── distribution.md
-        ├── ci.md
-        ├── tutorials.md
-        └── troubleshooting.md
+        ├── modules.md
+        ├── containers-and-waiting.md
+        ├── networking-and-compose.md
+        └── ci-and-troubleshooting.md
 ```
 
 Packaged `.skill` artifacts and other build output under `dist/` are local only and

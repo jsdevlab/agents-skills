@@ -1,0 +1,65 @@
+{
+  "skill_name": "testcontainers-rust",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "在 `{repo}` 里为 repository 层添加一个 PostgreSQL 集成测试。使用 testcontainers-modules 的 postgres 模块，启动容器、获取映射端口、连接数据库并执行一次查询。可以选择 async 或 sync runner，但要与测试函数匹配，并说明需要启用哪些 feature。",
+      "expected_output": "A Rust integration test using testcontainers-modules postgres with a matching runner, exposed port resolved via get_host_port_ipv4, a database connection, and a query assertion.",
+      "files": [],
+      "expectations": [
+        "The test uses testcontainers_modules::postgres rather than a hand-configured GenericImage",
+        "The runner matches the test: AsyncRunner with #[tokio::test] or SyncRunner with #[test] + blocking",
+        "Required features (postgres, and blocking for SyncRunner) are enabled",
+        "The mapped port comes from get_host_port_ipv4, not a hardcoded host port",
+        "The connection string uses the container's host and mapped port",
+        "The test runs a query and asserts the result",
+        "No std::thread::sleep is used for readiness"
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "`{repo}` 需要测试一个没有模块的内部 HTTP 服务镜像 `internal/service:test`。请用 GenericImage 启动它，暴露 8080，设置环境变量，使用 HTTP 或 healthcheck 等待就绪，并拿到可访问 URL。要说明 runner 和 feature 要求。",
+      "expected_output": "A GenericImage test with with_exposed_port(8080.tcp()), environment configuration, a deterministic wait strategy, host/port resolution, and the correct runner/feature setup.",
+      "files": [],
+      "expectations": [
+        "The test uses GenericImage::new with with_exposed_port(8080.tcp())",
+        "A deterministic wait strategy is used (HTTP with http_wait_plain, healthcheck, or a readiness log)",
+        "The URL uses get_host() and get_host_port_ipv4(8080.tcp())",
+        "The runner matches the test and required features are stated",
+        "with_env_var is used for configuration",
+        "No std::thread::sleep is used for readiness",
+        "The container is dropped or kept intentionally"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "`{repo}` 的测试需要一个多服务栈：PostgreSQL、Redis 和 web 服务。请用 testcontainers 的 Docker Compose 支持启动 `tests/docker-compose.yml`，等待服务就绪，访问 web 端口，并在结束时清理。说明 feature 和 async 要求。",
+      "expected_output": "An async Docker Compose test that enables the docker-compose feature, starts the stack with up(), waits for health, accesses a service port, and tears down with down().",
+      "files": [],
+      "expectations": [
+        "The test enables the docker-compose feature and uses #[tokio::test]",
+        "DockerCompose::with_local_client or another client mode is used with the compose file",
+        "The stack is started with up() and the services are accessed by name",
+        "A service port is resolved with get_host_port_ipv4",
+        "Compose health checks or --wait behavior are used for readiness",
+        "The stack is torn down with down() or drop",
+        "No fixed host ports or std::thread::sleep are used"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "`{repo}` 的 Rust 集成测试在 CI 中报 `SyncRunner` 找不到、HTTP wait 找不到、compose 不能编译，并且容器偶发泄漏。请诊断这些错误，给出修复后的 Cargo features、测试 runner 和 CI 命令，并说明如何保留容器排查。",
+      "expected_output": "A diagnosis and fix for missing blocking/http_wait_plain/docker-compose features, runner/test mismatches, container cleanup, and a CI command that enables the required features.",
+      "files": [],
+      "expectations": [
+        "SyncRunner issues are fixed by enabling the blocking feature and using #[test]",
+        "HTTP wait issues are fixed by enabling http_wait_plain",
+        "Compose issues are fixed by enabling docker-compose and using an async test",
+        "Cleanup is ensured by RAII, with TESTCONTAINERS_COMMAND=keep used only for debugging",
+        "The CI command uses an explicit feature set (for example features in [dev-dependencies]) and avoids --all-features",
+        "The response explains how to read container stdout/stderr or exec diagnostics",
+        "The response distinguishes a compile-time feature error from a runtime readiness failure"
+      ]
+    }
+  ]
+}

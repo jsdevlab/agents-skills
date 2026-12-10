@@ -1,0 +1,65 @@
+{
+  "skill_name": "testcontainers-python",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "在 `{repo}` 里为 repository 层添加一个 PostgreSQL 集成测试。使用 testcontainers-python 的 PostgresContainer，在 pytest 中使用 context manager 或 fixture，获取连接 URL，建表并执行一次查询。要能在 pytest 中独立运行。",
+      "expected_output": "A pytest integration test using PostgresContainer in a context manager or fixture, get_connection_url() for the connection, a table setup, a query assertion, and proper cleanup.",
+      "files": [],
+      "expectations": [
+        "The test imports PostgresContainer from testcontainers.community.postgres (4.15+) or testcontainers.postgres (4.6-4.14)",
+        "The container is used in a with block or a fixture that yields and cleans up",
+        "The connection URL comes from get_connection_url(), not a hardcoded host or port",
+        "The test creates a table and asserts a query result",
+        "Database connections are closed",
+        "No time.sleep is used for readiness",
+        "Running pytest on the file passes"
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "`{repo}` 要测试一个没有 Testcontainers 模块的内部 HTTP 服务镜像 `internal/service:test`。请用 DockerContainer 启动它，暴露 8080，设置环境变量，使用结构化 wait strategy（LogMessageWaitStrategy 或 HttpWaitStrategy，通过 waiting_for 在启动前设置）等待就绪，并拿到可访问 URL。失败时要能看到日志。",
+      "expected_output": "A DockerContainer test with with_exposed_ports(8080), environment configuration, a structured wait strategy attached with waiting_for before start, get_container_host_ip/get_exposed_port URL construction, and log capture.",
+      "files": [],
+      "expectations": [
+        "The test uses DockerContainer with with_exposed_ports(8080)",
+        "A structured wait strategy is used (LogMessageWaitStrategy or HttpWaitStrategy, attached before start)",
+        "The URL uses get_container_host_ip() and get_exposed_port(8080), not a hardcoded port",
+        "The container is used in a with block or stopped in finally",
+        "with_env or with_env_file is used for configuration",
+        "Logs are captured or printed on failure",
+        "No time.sleep is used for readiness"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "`{repo}` 的测试需要同时启动 PostgreSQL 和 Redis，并让应用容器（假设镜像为 `internal/app:test`，读取 DB_HOST/REDIS_HOST）通过内部网络访问它们。请用 testcontainers-python 创建 Network、设置别名、启动三个容器，从测试进程访问应用端口，并让应用容器暴露 8080。不要使用固定宿主端口。",
+      "expected_output": "A multi-container test using Network (context manager or explicit cleanup), positional network aliases for the database and cache, an app container using alias/internal-port addresses and an exposed 8080, dynamically mapped host ports, and cleanup for every container and the network.",
+      "files": [],
+      "expectations": [
+        "A Network is created and removed with a with block, a finally block, or a fixture",
+        "PostgreSQL and Redis use with_network and positional with_network_aliases strings",
+        "The app container receives DB_HOST/REDIS_HOST aliases and internal ports, not localhost or mapped ports",
+        "The app container exposes 8080 for host-side access",
+        "Host-side access uses get_container_host_ip() and get_exposed_port()",
+        "All containers are stopped and the network is removed",
+        "No fixed host ports are used"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "`{repo}` 的 Python 集成测试在 CI 中偶尔超时、容器泄漏，并且和单元测试混在一起。请改为 pytest 标记/独立任务，使用 fixture、合理的 wait strategy、context manager 或 finally 清理，并给出 GitHub Actions 的运行方式。需要区分模块导入错误、Docker 不可用和测试失败。",
+      "expected_output": "A CI-ready pytest setup with an integration marker, fixtures or context managers, deterministic wait strategies, Ryuk enabled, and a distinct CI job/command with a realistic timeout.",
+      "files": [],
+      "expectations": [
+        "Integration tests use a pytest marker (for example @pytest.mark.integration) and a separate job/command",
+        "Containers use with blocks or fixtures with cleanup",
+        "Every exposed port has a wait strategy or module default",
+        "Ryuk is not disabled; any external cleanup is documented",
+        "The response distinguishes module import/version errors from Docker availability and test failures",
+        "The CI command has a realistic timeout",
+        "No time.sleep or fixed host port remains"
+      ]
+    }
+  ]
+}

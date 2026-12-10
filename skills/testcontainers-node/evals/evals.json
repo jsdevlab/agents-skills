@@ -1,0 +1,66 @@
+{
+  "skill_name": "testcontainers-node",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "在 `{repo}` 里为 user repository 添加一个 PostgreSQL 集成测试。使用 @testcontainers/postgresql 的 PostgreSqlContainer，设置数据库、用户名和密码，在 beforeAll 启动、afterAll 停止，使用 getConnectionUri 连接并执行一次查询。测试要能在 Jest 中独立运行。",
+      "expected_output": "A Jest integration test that starts PostgreSqlContainer with explicit database/credentials, stops it in afterAll, uses getConnectionUri for the connection, runs a query, and closes the client.",
+      "files": [],
+      "expectations": [
+        "The test imports PostgreSqlContainer from @testcontainers/postgresql",
+        "The container is started in beforeAll and stopped in afterAll",
+        "withDatabase, withUsername, and withPassword are used, or the defaults are explicitly accepted",
+        "The connection uses container.getConnectionUri(), not a hardcoded host or port",
+        "The database client is closed after the test",
+        "The test runs a query and asserts the result",
+        "No setTimeout/sleep is used for readiness"
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "`{repo}` 要测试一个没有 Testcontainers 模块的内部 HTTP 服务镜像 `internal/service:test`。请用 testcontainers 的 GenericContainer 启动它，暴露 8080，设置环境变量，使用 HTTP 健康检查，并拿到可访问 URL。失败时要能看到容器日志。",
+      "expected_output": "A GenericContainer test with withExposedPorts(8080), withEnvironment, an HTTP wait strategy, getHost/getMappedPort URL construction, and log capture on failure.",
+      "files": [],
+      "expectations": [
+        "The test uses GenericContainer with withExposedPorts(8080)",
+        "An HTTP wait strategy targets the health endpoint and has a startup timeout",
+        "The URL uses getHost() and getMappedPort(8080), not a hardcoded port",
+        "The container is stopped in teardown",
+        "withEnvironment is used for configuration",
+        "A log consumer or logs() call is included for failure diagnosis",
+        "No setTimeout is used for readiness"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "`{repo}` 的测试需要同时启动 PostgreSQL 和 Redis，并让应用容器（假设镜像为 `internal/app:test`，读取 DB_HOST/REDIS_HOST）通过内部网络访问它们。请用 testcontainers 创建 Network、设置别名、启动三个容器，从测试进程访问应用端口，并让应用容器暴露 8080。不要使用固定宿主端口。",
+      "expected_output": "A multi-container test using Network, network aliases for the database and cache, an app container using alias/internal-port addresses and an exposed 8080, dynamically mapped host ports, and teardown for every container and the network.",
+      "files": [],
+      "expectations": [
+        "A Network is created and stopped in teardown",
+        "PostgreSQL and Redis use network aliases such as database and cache",
+        "The app container receives DB_HOST/REDIS_HOST aliases and internal ports, not localhost or mapped ports",
+        "The app container exposes 8080 for host-side access",
+        "Host-side access uses getHost() and getMappedPort()",
+        "All containers are stopped and the network is stopped",
+        "No fixed host ports are used"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "`{repo}` 的 Node 集成测试在 CI 中偶尔超时、容器泄漏，并且和单元测试混在一起。请改为独立的测试脚本，使用合理的 wait strategy、afterAll 清理、Ryuk，并给出 Jest/Vitest 与 GitHub Actions 的运行方式。需要区分 Docker 不可用和测试失败。",
+      "expected_output": "A CI-ready setup with a separate integration script, deterministic wait strategies, teardown for every container, Ryuk enabled, Docker availability handling, and a CI command with a realistic timeout.",
+      "files": [],
+      "expectations": [
+        "Integration tests run in a separate script/job from unit tests",
+        "Every exposed port has a wait strategy or module default",
+        "Containers are stopped in afterAll/fixture teardown or by await using",
+        "Ryuk is not disabled; any external cleanup is documented",
+        "Docker availability is checked with docker info or getContainerRuntimeClient(), and the failure is reported distinctly",
+        "The CI command uses a single worker (--runInBand or equivalent) and a realistic timeout",
+        "No setTimeout/sleep or fixed host port remains",
+        "The report explains how to capture container logs on failure"
+      ]
+    }
+  ]
+}

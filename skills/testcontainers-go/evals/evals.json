@@ -1,0 +1,67 @@
+{
+  "skill_name": "testcontainers-go",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "在 `{repo}` 里为 repository 层添加一个 PostgreSQL 集成测试。使用 testcontainers-go 的 postgres 模块，创建测试数据库和 schema，注册清理，等待数据库真正就绪，然后用连接串执行一次查询。测试要能在 `go test` 中独立运行。",
+      "expected_output": "A Go integration test that starts PostgreSQL through the postgres module with BasicWaitStrategies, registers CleanupContainer before the error check, obtains the connection string, applies a schema, runs a query, and closes the database handle.",
+      "files": [],
+      "expectations": [
+        "The test uses github.com/testcontainers/testcontainers-go/modules/postgres rather than a hand-configured generic postgres container",
+        "postgres.BasicWaitStrategies() or an equivalent explicit readiness strategy is used",
+        "testcontainers.CleanupContainer(t, pg) is called before the error check",
+        "The connection string comes from pg.ConnectionString, not a hardcoded host or port",
+        "The database handle is closed with defer",
+        "The test creates or applies the schema and verifies a query result",
+        "No time.Sleep is used for readiness",
+        "Running go test on the package passes"
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "`{repo}` 需要测试一个没有 Testcontainers 模块的内部 HTTP 服务镜像 `internal/service:test`。请用 testcontainers-go 的 generic container 启动它，暴露 8080，设置一个环境变量，使用 HTTP 健康检查，并让测试拿到可访问的 URL。要求容器失败时能输出日志。",
+      "expected_output": "A generic-container test using testcontainers.Run with WithExposedPorts, WithEnv, an HTTP wait strategy, Endpoint for the URL, CleanupContainer before the error check, and log capture on failure.",
+      "files": [],
+      "expectations": [
+        "The test uses testcontainers.Run with WithExposedPorts(\"8080/tcp\")",
+        "An HTTP wait strategy targets /health on port 8080 and has a startup timeout",
+        "The URL is built with Endpoint or Host plus MappedPort, not a hardcoded port",
+        "CleanupContainer is registered before the error check",
+        "The environment variable is passed with WithEnv",
+        "Log consumption or log reading is included for failure diagnosis",
+        "No time.Sleep is used for readiness"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "`{repo}` 的测试需要同时启动 PostgreSQL 和 Redis，并让一个应用容器（假设镜像为 `internal/app:test`，读取 DB_HOST/REDIS_HOST）通过内部网络访问它们。请用 testcontainers-go 创建自定义 network、设置网络别名、启动三个容器，从测试进程访问应用端口，并让应用容器暴露 8080。不要使用固定宿主端口。",
+      "expected_output": "A multi-container test with network.New, CleanupNetwork, network aliases for the database and cache, an app container on the same network using alias/internal-port addresses and an exposed 8080, and a host-side endpoint obtained dynamically.",
+      "files": [],
+      "expectations": [
+        "A custom network is created with network.New and cleaned up with CleanupNetwork",
+        "PostgreSQL and Redis are attached with network aliases such as database and cache",
+        "The application container receives DB_HOST/REDIS_HOST aliases and internal ports, not localhost or mapped ports",
+        "The application container exposes 8080 for host-side access",
+        "The host-side endpoint is obtained with Endpoint or Host plus MappedPort",
+        "All containers register CleanupContainer before error checks",
+        "No fixed host ports are used"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "`{repo}` 的 Go 集成测试在 CI 中偶尔超时和泄漏容器。请检查现有测试，改为使用 build tag、合理的 wait strategy、CleanupContainer 和 Ryuk，并给出 GitHub Actions 的运行命令。需要区分 Docker 不可用和测试失败。",
+      "expected_output": "A CI-ready integration-test setup with a build tag, deterministic wait strategies, cleanup before error checks, Docker availability handling, Ryuk enabled, and a GitHub Actions command with an adequate timeout.",
+      "files": [],
+      "expectations": [
+        "Integration tests are behind a build tag such as //go:build integration",
+        "Every exposed port has a wait strategy or a module default",
+        "CleanupContainer/CleanupNetwork are registered before error checks",
+        "Ryuk is not disabled; any external cleanup is documented",
+        "Docker unavailability is handled with SkipIfProviderIsNotHealthy or an explicit skip",
+        "The CI command uses -tags=integration and an increased -timeout",
+        "No time.Sleep or fixed host port remains",
+        "The report explains how to capture container logs on failure"
+      ]
+    }
+  ]
+}

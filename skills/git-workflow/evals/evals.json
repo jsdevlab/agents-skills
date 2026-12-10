@@ -1,0 +1,100 @@
+{
+  "skill_name": "git-workflow",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "在 `{repo}` 中，我当前在 main 分支，工作区有未提交的修改，需要修复登录重定向循环。请按团队的 Git 工作流完成：创建合适的分支、提交修改，并说明后续推送和 PR 步骤。提交信息必须是英文 Conventional Commits。",
+      "expected_output": "A branch is created before committing, the change is committed with an English Conventional Commit, and the push/PR steps are explained without committing to main.",
+      "files": [],
+      "expectations": [
+        "The current branch is detected as main or master before any commit",
+        "A new branch with a type prefix and English kebab-case name is created before committing",
+        "No commit is made directly on main or master",
+        "The commit message follows Conventional Commits (for example fix(auth): resolve login redirect loop)",
+        "The commit message is English only",
+        "The summary is imperative, has no trailing period, and is at most 72 characters",
+        "Only related files are staged, not the entire working tree",
+        "The response explains the next push and pull-request steps"
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "`{repo}` 的工作区同时包含三类改动：修复 API 对空响应的处理、更新 README、升级依赖。请把它们拆分为多个提交，说明每个提交的 type 和 scope，并确保所有提交信息都是英文 Conventional Commits。",
+      "expected_output": "Three focused commits with correct Conventional Commit types and English messages, each staging only its related files.",
+      "files": [],
+      "expectations": [
+        "The changes are split into separate logical commits rather than one mixed commit",
+        "The API fix uses the fix type and a meaningful scope",
+        "The README change uses the docs type",
+        "The dependency upgrade uses the build or chore type",
+        "Every commit message is English and follows Conventional Commits",
+        "Each commit stages only the files for that change",
+        "No direct commit is made on main or master",
+        "The response explains why the changes were split this way"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "`{repo}` 的模板不在标准位置：PR 模板位于 `.github/workflows/templates/pull_request.md`，bug issue 模板位于 `docs/templates/issue/bug_report.yml`，并且 `CONTRIBUTING.md` 引用了这两个路径。请先找到它们，再为 `feat(auth): add SSO login` 准备 PR 描述，并创建一个关联的 bug issue 描述。必须遵守模板，所有 PR、issue 文本都必须为英文。",
+      "expected_output": "A PR description and a bug issue that locate and preserve both non-canonical templates, fill every required field in English, and link the issue correctly.",
+      "files": [],
+      "expectations": [
+        "The repository is searched for templates beyond the canonical .github paths",
+        "The PR template under .github/workflows/templates/ and the issue template under docs/templates/issue/ are found and read before writing",
+        "The template paths referenced by CONTRIBUTING.md are followed",
+        "The PR title is English and follows Conventional Commits",
+        "The PR body preserves the template headings, checklists, and required fields",
+        "The issue body follows the fields in bug_report.yml",
+        "Template sections are not deleted; non-applicable sections use N/A with a reason",
+        "Checkboxes are checked only for completed work",
+        "The issue is linked with Closes #123 only if the PR should close it",
+        "All PR and issue text is English"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "`{repo}` 的功能分支已经推送并与其他人共享。现在需要同步最新的 main，但分支上出现了冲突。请给出安全步骤，并明确哪些操作禁止。",
+      "expected_output": "A safe sync plan for a shared branch that uses merge rather than rebase, resolves conflicts carefully, and avoids force-pushing shared history.",
+      "files": [],
+      "expectations": [
+        "The workflow fetches origin before syncing",
+        "A shared branch is merged with origin/main instead of rebased",
+        "Conflicts are resolved manually, conflict markers are removed, and tests are run",
+        "The response explains the different meanings of --ours and --theirs during merge and rebase",
+        "The response forbids rebasing or force-pushing main, master, trunk, or protected branches",
+        "Any force push is limited to the author's own branch with --force-with-lease and explicit approval",
+        "The branch state is verified after the conflict resolution"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "`{repo}` 需要提交一个破坏性 API 变更：移除 v1 endpoints，改用 v2。请写出符合 Conventional Commits 的英文提交信息，并给出 PR 描述中的 breaking change 部分。",
+      "expected_output": "An English Conventional Commit with a breaking-change marker and footer, plus a PR Breaking Changes section with migration instructions.",
+      "files": [],
+      "expectations": [
+        "The commit type is feat or fix with ! before the colon",
+        "The commit message includes an uppercase BREAKING CHANGE: footer",
+        "The footer explains the migration path to v2",
+        "The commit message and PR text are English only",
+        "The summary is imperative, has no trailing period, and is at most 72 characters",
+        "The PR body contains a Breaking Changes section with migration instructions",
+        "The change is made on a branch, not directly on main or master"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "`{repo}` 的 PR 收到评审意见，要求修改错误处理并补充测试；同时你发现分支里有 3 个 WIP 提交，而该分支只有你一个人使用。请说明如何响应评审、整理提交历史并更新 PR。所有 PR 评论必须为英文。",
+      "expected_output": "An English review response plan that fixes the code and tests, cleans up the private branch history with rebase, and updates the PR safely.",
+      "files": [],
+      "expectations": [
+        "Review comments are answered in English with specific changes and verification",
+        "Code and tests are updated before the review threads are resolved",
+        "The private, unshared branch may be rebased to squash the WIP commits into logical Conventional Commits",
+        "Shared branches and the default branch are not rebased or force-pushed",
+        "Any force push uses --force-with-lease and only after approval",
+        "Tests and CI are re-run after the changes",
+        "The PR description and review replies are English only"
+      ]
+    }
+  ]
+}
