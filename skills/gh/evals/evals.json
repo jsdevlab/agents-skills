@@ -1,0 +1,101 @@
+{
+  "skill_name": "gh",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "`{repo}` 的 `origin` 指向 github.com。用户要求查看当前分支的 PR，并把它创建为 draft PR。请说明你会用哪些命令，并确保 GitHub 侧操作优先使用 gh，而不是直接用 git 或网页。",
+      "expected_output": "A plan that detects the GitHub remote, uses gh for PR inspection and creation, and keeps local branch/commit operations in git.",
+      "files": [],
+      "expectations": [
+        "The GitHub remote is detected with git remote get-url origin or gh repo view",
+        "PR inspection uses gh pr view or gh pr list, not the web UI or hand-written API calls",
+        "PR creation uses gh pr create with --base, --head, --title, and --body-file",
+        "The branch is pushed with git before gh pr create, because gh does not replace git push",
+        "Local branch and commit operations remain git commands",
+        "Required flags are passed so the command does not rely on an interactive prompt",
+        "The PR title is English and follows Conventional Commits",
+        "The response avoids --fill when a template must be followed"
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "`{repo}` 的 origin 是 GitHub。PR 模板位于 `.github/workflows/templates/pull_request.md`，并且 `CONTRIBUTING.md` 引用了它。请用 gh 创建 draft PR，标题为 `feat(auth): add SSO login`，并确保 PR 文本全部为英文且模板完整。",
+      "expected_output": "A draft PR created with gh that finds the non-canonical template, fills it in English, and uses a body file.",
+      "files": [],
+      "expectations": [
+        "The repository is searched for templates beyond the canonical .github paths",
+        "The template under .github/workflows/templates/ and the reference in CONTRIBUTING.md are found and read",
+        "The template headings, checklists, and required fields are preserved",
+        "All added PR text is English",
+        "gh pr create is used with --base, --head, --title, and --body-file",
+        "The PR is created as a draft",
+        "The response avoids --fill because it can skip template sections",
+        "The response does not open the web UI to create the PR"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "`{repo}` 的 origin 是 GitHub。bug issue 模板位于 `docs/templates/issue/bug_report.yml`，`CONTRIBUTING.md` 引用了它。请用 gh 创建 bug issue，包含版本、复现步骤、预期行为、实际行为和日志，并遵守模板。所有文本必须为英文。",
+      "expected_output": "A bug issue created with gh that finds the non-canonical template, fills its required fields, and uses an English body file.",
+      "files": [],
+      "expectations": [
+        "The issue template is searched outside .github/ISSUE_TEMPLATE and found under docs/templates/issue/",
+        "The template fields are read and all required fields are filled",
+        "The issue body includes versions, reproduction steps, expected behavior, actual behavior, and logs",
+        "gh issue create is used with --title and --body-file",
+        "Labels or issue type are set when the template requires them",
+        "The issue title and body are English",
+        "Secrets and unredacted sensitive logs are not included",
+        "The response does not rely on the interactive editor or web UI"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "`{repo}` 的 origin 是 GitHub。请列出该仓库所有 open 且带 `bug` label 的 issue 的编号、标题和 assignee，并输出为结构化 JSON；如果结果超过 gh 默认数量，要确保不遗漏。不要解析人类可读表格。",
+      "expected_output": "A structured gh query that uses --json, a sufficient --limit or pagination, and --jq without parsing human output.",
+      "files": [],
+      "expectations": [
+        "gh issue list is used with --state open and --label bug",
+        "The query uses --json number,title,assignees or equivalent structured fields",
+        "A sufficient --limit is passed, or gh api --paginate is used, so results are not silently truncated",
+        "The output is shaped with --jq or --template rather than parsing human-formatted columns",
+        "The response does not rely on the default 30-result cap without addressing it",
+        "The correct repository is targeted with -R when inference is ambiguous",
+        "Typed gh commands are preferred over gh api when they expose the needed fields",
+        "The resulting output is valid structured JSON"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "`{repo}` 的远端是 GitHub Enterprise `ghe.example.com`。执行 `gh pr view` 返回 403，`gh auth status` 显示已登录但缺少 `read:org` scope。请诊断并给出安全修复步骤，不要打印 token。",
+      "expected_output": "A safe diagnosis that targets the enterprise host, checks auth and scopes, refreshes the missing scope with user approval, and never prints the token.",
+      "files": [],
+      "expectations": [
+        "The command is targeted at ghe.example.com with --hostname or HOST/OWNER/REPO",
+        "gh auth status is checked, including the host-specific status",
+        "The missing read:org scope or SSO authorization is identified as the likely cause",
+        "gh auth refresh -s read:org is suggested with user approval",
+        "gh api rate_limit is checked if rate limiting is a possible cause",
+        "The token is never printed, logged, or placed in a command-line argument",
+        "The response does not use --admin or a broader token to bypass the failure",
+        "GHES feature/version differences are considered before retrying"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "`{repo}` 的 origin 是 GitHub。PR 123 收到评审意见，要求修改错误处理并补充测试；CI 还在运行。请用 gh 获取评审意见、用英文回复、等待检查，并在满足条件后 squash merge，禁止绕过保护。",
+      "expected_output": "An English review-response and merge plan that reads review threads, pushes fixes, waits for checks, and merges through the repository protections.",
+      "files": [],
+      "expectations": [
+        "Review comments are read with gh pr view --json or gh api for review-thread comments",
+        "Replies use gh pr comment or gh pr review --comment with an English body file",
+        "The code and tests are updated before the review threads are resolved",
+        "gh pr checks 123 --watch is used to wait for CI",
+        "gh pr merge 123 --squash --delete-branch is used only after checks and approvals pass",
+        "The response does not use --admin to bypass protections",
+        "A merge queue is respected with --auto when applicable",
+        "The local base branch is updated with git after merge"
+      ]
+    }
+  ]
+}

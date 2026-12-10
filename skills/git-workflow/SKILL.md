@@ -153,6 +153,7 @@ git push --force-with-lease origin <branch>  # after rebasing your own remote br
 - If the remote branch diverged unexpectedly, stop and inspect instead of forcing.
 - Push only when the user asked you to push.
 - Open the PR against `<base-branch>`; for a fork, use `--head <owner>:<branch>`.
+- For a GitHub remote, prefer `gh pr create` with `--base`, `--head`, `--title`, and `--body-file`; see the `gh` skill.
 
 Discover and read the template before writing. Do not stop at the canonical paths:
 
@@ -188,6 +189,7 @@ Rules:
 ### 6. Merge and clean up
 
 - Merge only when required approvals are present and CI is green.
+- On GitHub, prefer `gh pr merge` and its checks/approval flow; do not bypass protections with `--admin`.
 - Use the repository's merge strategy: merge commit, squash, or rebase.
 - Never force push to the default or a protected branch.
 - Force push only your own branch, with `--force-with-lease`, and only after explicit approval.

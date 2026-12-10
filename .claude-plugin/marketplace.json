@@ -5,17 +5,21 @@
     "url": "https://github.com/jsdevlab"
   },
   "metadata": {
-    "description": "Eighteen skills for Git workflow; Testcontainers in Go, Node.js, Python, and Rust; API design; README authoring and maintenance; Rust best practices; GitHub workflows; releases; licensing; Tauri apps; and editor configuration.",
-    "version": "0.9.0"
+    "description": "Nineteen skills for GitHub CLI usage; Git workflow; Testcontainers in Go, Node.js, Python, and Rust; API design; README authoring and maintenance; Rust best practices; GitHub workflows; releases; licensing; Tauri apps; and editor configuration.",
+    "version": "0.10.0"
   },
   "plugins": [
     {
       "name": "agents-skills",
       "source": "./",
-      "description": "Eighteen skills for Git workflow; Testcontainers in Go, Node.js, Python, and Rust; API design; README authoring and maintenance; Rust best practices; GitHub workflows; releases; licensing; Tauri apps; and editor configuration.",
+      "description": "Nineteen skills for GitHub CLI usage; Git workflow; Testcontainers in Go, Node.js, Python, and Rust; API design; README authoring and maintenance; Rust best practices; GitHub workflows; releases; licensing; Tauri apps; and editor configuration.",
       "category": "development",
       "tags": [
         "skills",
+        "gh",
+        "github-cli",
+        "issues",
+        "actions",
         "git",
         "git-workflow",
         "conventional-commits",

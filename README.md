@@ -18,6 +18,7 @@ npx skills add jsdevlab/agents-skills
 npx skills add jsdevlab/agents-skills --skill api-designer
 npx skills add jsdevlab/agents-skills --skill changesets
 npx skills add jsdevlab/agents-skills --skill editorconfig
+npx skills add jsdevlab/agents-skills --skill gh
 npx skills add jsdevlab/agents-skills --skill git-workflow
 npx skills add jsdevlab/agents-skills --skill github-dependabot
 npx skills add jsdevlab/agents-skills --skill github-issue-templates
@@ -47,7 +48,7 @@ npx skills add ./skills --skill changesets # one skill
 
 ### As a Claude Code plugin
 
-This repository is also a Claude Code plugin. All eighteen skills under `skills/`
+This repository is also a Claude Code plugin. All nineteen skills under `skills/`
 are auto-discovered.
 
 ```bash
@@ -90,6 +91,7 @@ still installs the latest stable Rust.
 | [`api-designer`](skills/api-designer/SKILL.md) | Design, standardize, review, and evolve REST/JSON API data structures: field naming and casing, IDs, timestamps, money, enums, nullability, request/response schemas, pagination, RFC 9457 errors, versioning, and OpenAPI 3.1 contracts. | An API surface or OpenAPI document to review; optional Redocly/Spectral/Prism and oasdiff for validation |
 | [`changesets`](skills/changesets/SKILL.md) | Create, version, and publish npm packages with Changesets: semver bumps, changelogs, `changeset version` / `changeset publish`, `changesets/action@v2` CI with npm trusted publishing, prereleases, and snapshots. | Node.js 22.11+, 24, or 26+; `@changesets/cli` v3; pnpm `>=10`, npm `>=10.9`, or yarn `>=4.5.2` |
 | [`editorconfig`](skills/editorconfig/SKILL.md) | Create and maintain `.editorconfig` files that match a repository's languages and formatters: indentation, line endings, charset, trailing whitespace, final newlines, glob sections, monorepo overrides, Markdown/Makefile/Go exceptions, and alignment with Prettier, rustfmt, gofmt, and Black. Includes `editorconfig-checker` CI/pre-commit validation. | A repository whose editors or formatters need a shared baseline; optional `editorconfig-checker` v4 and Go/Docker for CI |
+| [`gh`](skills/gh/SKILL.md) | Use the GitHub CLI for GitHub-side work: prefer `gh` over `git`/web for cloning, forking, syncing, PRs, issues, reviews, comments, releases, Actions, search, and API calls; structured `--json`/`--jq` output, pagination, templates, auth, GHES, and troubleshooting. | `gh` installed and authenticated; a GitHub remote; optional `GH_TOKEN` for automation |
 | [`git-workflow`](skills/git-workflow/SKILL.md) | Run a disciplined Git workflow: detect the default branch, never develop on `main`/`master`, create short-lived branches, write Conventional Commits, follow PR and issue templates wherever the repository keeps them, keep commit/PR/issue/review text English, sync and rebase safely, resolve conflicts, review, merge, and clean up. | Git 2.23+; a repository with a protected default branch; optional `gh` CLI and PR/issue templates |
 | [`github-dependabot`](skills/github-dependabot/SKILL.md) | Configure and operate GitHub Dependabot: `.github/dependabot.yml`, version and security updates, grouped and multi-ecosystem updates, schedules and cooldowns, monorepo directories, private registries, PR customization, and comment commands. | A GitHub repository with dependency manifests; repository settings access to enable alerts and security updates |
 | [`github-issue-templates`](skills/github-issue-templates/SKILL.md) | Build GitHub issue forms and classic templates from project context: `bug_report.yml`, `feature_request.yml`, `config.yml`, validation, project-specific version/platform/log fields, and label references that match the repository. Pairs with `github-labels`. | A GitHub repository with Issues enabled; YAML parser for local validation |
@@ -147,6 +149,17 @@ skills/
 │       ├── syntax.md
 │       ├── recipes.md
 │       └── validation.md
+├── gh/
+│   ├── SKILL.md
+│   ├── evals/
+│   │   └── evals.json
+│   └── references/
+│       ├── commands.md
+│       ├── pr-workflow.md
+│       ├── issues-and-content.md
+│       ├── output-and-api.md
+│       ├── auth-and-enterprise.md
+│       └── troubleshooting.md
 ├── git-workflow/
 │   ├── SKILL.md
 │   ├── evals/

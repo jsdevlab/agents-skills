@@ -222,7 +222,7 @@ the original error. See commit 8b7d2e1.
 
 ## GitHub CLI
 
-`gh` is optional, but it avoids hand-editing long bodies and preserves template formatting when you use a body file.
+When the remote is GitHub, prefer `gh` over `git` or the web UI for PR and issue operations. It avoids hand-editing long bodies and preserves template formatting when you use a body file.
 
 ```bash
 gh pr create --base <base-branch> --head <branch> \
