@@ -1,0 +1,101 @@
+{
+  "skill_name": "seaorm-2",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "在 `{repo}` 中新建一个使用 SeaORM 2 的 Rust 服务，数据库为 PostgreSQL，运行时为 Tokio。请给出 Cargo features、数据库连接、一个 `user` 实体和一次按条件查询的完整示例，并说明为什么这样选。",
+      "expected_output": "A SeaORM 2 setup with sqlx-postgres, a Tokio TLS feature, macros, a DatabaseConnection, a dense user entity, and a typed query.",
+      "files": [],
+      "expectations": [
+        "The dependency uses sea-orm version 2.x",
+        "The features include sqlx-postgres, a Tokio runtime/TLS feature, and macros",
+        "The connection uses Database::connect or ConnectOptions and returns a DatabaseConnection",
+        "The entity uses #[sea_orm::model] and DeriveEntityModel with a table_name",
+        "The entity keeps the ActiveModelBehavior impl block",
+        "The query uses Entity::find with a filter and awaits all or one",
+        "The example does not use raw SQL for a simple typed query",
+        "The response explains the driver, runtime, and feature choices"
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "`{repo}` 使用 SeaORM 2 建模 user、profile、post 和 tag：user 1-1 profile，user 1-N post，post M-N tag。请写出实体关系定义，并用 nested ActiveModel 一次保存 user、profile、post 和 tag。",
+      "expected_output": "Dense entities with has_one/has_many/belongs_to and a many-to-many junction, plus a nested ActiveModel builder save.",
+      "files": [],
+      "expectations": [
+        "The user entity uses has_one for profile and has_many for posts",
+        "The profile and post entities define belongs_to with from and to columns",
+        "The many-to-many relation uses has_many with via and a junction entity with two belongs_to relations",
+        "The junction entity uses a composite primary key or a unique composite key",
+        "The nested save uses ActiveModel::builder with set_* for 1-1 and add_* for 1-N/M-N",
+        "The nested save calls save(db) and relies on the generated transaction",
+        "The entities use #[sea_orm::model] rather than compact_model",
+        "The response explains that append is non-destructive and replace_all is destructive"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "`{repo}` 使用 SeaORM 2 查询用户列表：按姓名模糊搜索、按 id 升序、分页，并在列表中包含每个用户的 profile 和 posts。请避免 N+1，并说明何时使用 COLUMN 而不是 Column。",
+      "expected_output": "A typed query with COLUMN, pagination, and Entity::load or batch loading for profile and posts, with an explanation of N+1.",
+      "files": [],
+      "expectations": [
+        "The query uses COLUMN for the typed filter and ordering",
+        "The query uses paginate with a page size or cursor pagination",
+        "Related profile and posts are loaded with Entity::load, find_with_related, or load_many rather than per-row queries",
+        "The response explains that COLUMN is compile-time type-checked while Column is dynamic",
+        "The query avoids unwrap on database results",
+        "The response identifies and avoids the N+1 pattern",
+        "The query uses a deterministic order before pagination",
+        "The response does not select all columns manually when the entity model is sufficient"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "`{repo}` 的 SeaORM 2 代码要在同一个事务中创建 user 和 post，并把唯一键冲突映射为业务错误。请给出事务写法、错误处理，以及 Update::one 在 2.0 中需要注意的 validate 调用。",
+      "expected_output": "A transaction-wrapped write using the closure or begin/commit API, SqlErr mapping for unique violations, and Update::one(...).validate().",
+      "files": [],
+      "expectations": [
+        "The write is wrapped in db.transaction or db.begin/commit",
+        "All queries inside the transaction use the transaction handle",
+        "The error handling matches DbErr and uses sql_err for UniqueConstraintViolation",
+        "Raw database errors are mapped to a domain error instead of being exposed",
+        "The response does not unwrap in the request path",
+        "Update::one or Delete::one is validated before build",
+        "The transaction rolls back on error",
+        "The response mentions nested save or an explicit transaction for multi-step writes"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "`{repo}` 需要为 SeaORM 2 项目建立数据库 schema。团队在 schema-first migrations 和 entity-first schema-sync 之间犹豫。请比较两种方式，给出 sea-orm-cli 命令，并说明生产环境注意事项。",
+      "expected_output": "A comparison of migrations and entity-first sync, correct sea-orm-cli commands, and production safety rules.",
+      "files": [],
+      "expectations": [
+        "The response explains that migrations are explicit and versioned",
+        "The response explains that schema-sync is idempotent but non-destructive and does not drop tables/columns/foreign keys",
+        "The response gives sea-orm-cli migrate init/generate/up/status commands",
+        "The response mentions --entity-format dense for generating entities",
+        "The response warns against unconditional schema-sync in production",
+        "The response mentions schema-sync and entity-registry features",
+        "The response recommends not editing an applied migration",
+        "The response recommends testing migrations against the real database"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "`{repo}` 的 SeaORM 2 数据访问层需要单元测试和集成测试。请说明如何用 SQLite in-memory 和 MockDatabase 测试 CRUD 与查询逻辑，以及哪些行为必须用真实 PostgreSQL/MySQL 测试。",
+      "expected_output": "A layered test plan using SQLite for fast integration tests, MockDatabase for query logic, and a real database for backend-specific behavior.",
+      "files": [],
+      "expectations": [
+        "SQLite tests use sqlite::memory: and sqlx-sqlite",
+        "The schema is created with SchemaBuilder apply or migrations",
+        "MockDatabase is used with the mock feature",
+        "Mock tests append query results and exec results and can assert the transaction log",
+        "The response notes that SQLite does not cover PostgreSQL/MySQL-specific behavior",
+        "The response recommends real-database or Testcontainers tests for native types, migrations, and constraints",
+        "The response avoids unwrap in application code while allowing it in tests when it identifies the failure point",
+        "The response explains the difference between unit tests of query logic and integration tests of database behavior"
+      ]
+    }
+  ]
+}

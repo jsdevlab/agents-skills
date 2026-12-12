@@ -29,6 +29,7 @@ npx skills add jsdevlab/agents-skills --skill readme
 npx skills add jsdevlab/agents-skills --skill release-plz
 npx skills add jsdevlab/agents-skills --skill rust-best-practices
 npx skills add jsdevlab/agents-skills --skill rust-license-compliance
+npx skills add jsdevlab/agents-skills --skill seaorm-2
 npx skills add jsdevlab/agents-skills --skill tauri-v2
 npx skills add jsdevlab/agents-skills --skill testcontainers-go
 npx skills add jsdevlab/agents-skills --skill testcontainers-node
@@ -48,7 +49,7 @@ npx skills add ./skills --skill changesets # one skill
 
 ### As a Claude Code plugin
 
-This repository is also a Claude Code plugin. All nineteen skills under `skills/`
+This repository is also a Claude Code plugin. All twenty skills under `skills/`
 are auto-discovered.
 
 ```bash
@@ -102,6 +103,7 @@ still installs the latest stable Rust.
 | [`release-plz`](skills/release-plz/SKILL.md) | Automate Rust releases with release-plz: release PRs from conventional commits, version bumps, changelogs, `cargo publish`, git tags, and GitHub/GitLab/Gitea releases. Covers `release-plz.toml`, release strategies, and CI setup with the GitHub Action or GitLab CI component. | release-plz 0.4.3+; Rust toolchain; GitHub Actions or GitLab CI; a cargo registry token for publishing |
 | [`rust-best-practices`](skills/rust-best-practices/SKILL.md) | Write, review, refactor, and diagnose idiomatic Rust: ownership and borrowing, lifetimes, error handling, type-driven API design, traits and dispatch, closures, macros/const, async/Tokio and concurrency, performance and memory, numeric safety, unsafe/FFI, testing and docs, observability, Cargo/workspace layout, lints, and MSRV. Includes a severity-ranked review table and validation commands. | Rust toolchain with rustfmt and clippy; optional nightly Miri, cargo-deny, cargo-llvm-cov, criterion, proptest, mockall, rstest, insta, and Tokio |
 | [`rust-license-compliance`](skills/rust-license-compliance/SKILL.md) | Audit Rust dependency licenses with cargo-deny (`deny.toml`), generate a project LICENSE and per-crate third-party NOTICE files with cargo-about (`about.toml`), keep the two configs aligned, and automate checks plus push-triggered regeneration PRs in CI. Covers workspace-wide LICENSE/NOTICE propagation, dual licenses, Apache NOTICE merging, permissive-only defaults, and advisory schedules. | cargo-deny 0.22+; cargo-about 0.9.3+ with the `cli` feature; bash 4.4+ and jq for the generation script; GitHub Actions with `taiki-e/install-action` for CI |
+| [`seaorm-2`](skills/seaorm-2/SKILL.md) | Build Rust database applications with SeaORM 2: dense entities, relations, strongly typed `COLUMN`, CRUD and ActiveModel, nested saves, Entity Loader, transactions, errors, migrations and entity-first schema sync, SQLite/mock testing, and 1.0-to-2.0 changes. | Rust 1.94+; PostgreSQL, MySQL/MariaDB, or SQLite; `sea-orm-cli` 2.x for migrations and entity generation |
 | [`tauri-v2`](skills/tauri-v2/SKILL.md) | Build Tauri 2 desktop and mobile apps: Rust commands and IPC, state, windows, `tauri.conf.json`, capabilities/permissions/CSP, official and custom plugins, installers, signing, app stores, auto-updates, GitHub Actions CI, and Learn recipes such as splashscreen, tray, menus, and sidecars. Includes split frontend/Tauri-shell layouts for teams that do not use the official template. | Rust 1.90+ for the updater plugin; Node.js LTS for JavaScript frontends; platform WebView/build toolchain (WebKitGTK 4.1, MSVC/WebView2, or Xcode); Android Studio/Xcode for mobile |
 | [`testcontainers-go`](skills/testcontainers-go/SKILL.md) | Write Go integration tests with Testcontainers: postgres/redis/kafka modules, generic containers, Dockerfile builds, wait strategies, networks, `CleanupContainer`/Ryuk, TestMain, build tags, and CI. | Docker or Podman; a Go toolchain matching the module's `go` directive; optional testify |
 | [`testcontainers-node`](skills/testcontainers-node/SKILL.md) | Write Node.js/TypeScript integration tests with Testcontainers: PostgreSQL/Redis modules, `GenericContainer`, Dockerfile builds, wait strategies, networks, Docker Compose, cleanup/reuse, and CI. | Docker or Podman; Node.js 22.22+ for the current package; a test runner such as Jest or Vitest |
@@ -272,6 +274,16 @@ skills/
 │   │   └── troubleshooting.md
 │   └── scripts/
 │       └── rust-license-files.sh
+├── seaorm-2/
+│   ├── SKILL.md
+│   ├── evals/
+│   │   └── evals.json
+│   └── references/
+│       ├── entities-and-relations.md
+│       ├── crud-and-queries.md
+│       ├── transactions-errors-testing.md
+│       ├── migrations-and-schema.md
+│       └── features-and-seaorm2.md
 ├── tauri-v2/
 │   ├── SKILL.md
 │   ├── evals/

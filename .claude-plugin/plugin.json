@@ -1,7 +1,7 @@
 {
   "name": "agents-skills",
-  "version": "0.10.0",
-  "description": "Nineteen skills for GitHub CLI usage; Git workflow; Testcontainers in Go, Node.js, Python, and Rust; API design; README authoring and maintenance; Rust best practices; GitHub workflows; releases; licensing; Tauri apps; and editor configuration.",
+  "version": "0.11.0",
+  "description": "Twenty skills for SeaORM 2; GitHub CLI usage; Git workflow; Testcontainers in Go, Node.js, Python, and Rust; API design; README authoring and maintenance; Rust best practices; GitHub workflows; releases; licensing; Tauri apps; and editor configuration.",
   "author": {
     "name": "jsdevlab",
     "url": "https://github.com/jsdevlab"
@@ -15,6 +15,11 @@
     "github-cli",
     "issues",
     "actions",
+    "seaorm",
+    "sea-orm",
+    "orm",
+    "database",
+    "migrations",
     "git",
     "git-workflow",
     "conventional-commits",
