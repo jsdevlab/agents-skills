@@ -134,6 +134,20 @@
         "The CI approach builds the frontend first and points Tauri at the shell directory",
         "No git tags or bundle artifacts are created"
       ]
+    },
+    {
+      "id": 9,
+      "prompt": "在 `{repo}` 的 Tauri 2 应用中新增一个 `scan_directory` 命令：递归读取目录下所有文件并计算 SHA-256，目录较大时可能耗时数秒。要求执行期间窗口不卡顿，并把扫描进度实时推送到前端。给出 Rust 和前端代码。",
+      "expected_output": "The scan_directory command runs off the main thread, moves blocking filesystem and hashing work into spawn_blocking, streams progress through a Channel, and the frontend consumes the channel without blocking the UI.",
+      "files": [],
+      "expectations": [
+        "The command is declared async or with #[tauri::command(async)], not as a plain synchronous command",
+        "Blocking filesystem traversal and hashing run inside tauri::async_runtime::spawn_blocking or an equivalent blocking thread",
+        "The command takes an owned path argument such as String or PathBuf, not &str",
+        "Progress is streamed with tauri::ipc::Channel instead of being reported only after the scan finishes",
+        "The frontend invokes the command with a Channel and handles messages as they arrive",
+        "The command body contains no blocking std::fs calls on the async runtime and no std::thread::sleep"
+      ]
     }
   ]
 }

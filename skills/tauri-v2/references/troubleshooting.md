@@ -76,6 +76,7 @@ Official docs: <https://v2.tauri.app/develop/debug/>.
 | `state not managed for field ...` | `State<T>` does not match `manage()` exactly; use the same wrapper (`Mutex<T>`). |
 | `state not managed` panic | `app.state::<T>()` for a type never managed. |
 | Async command borrow error | Use owned parameters (`String`, `Vec<T>`); return `Result` if borrowing state. |
+| UI freezes or stutters while a command runs | The command is synchronous and does blocking I/O or CPU work on the main thread; declare it `async` and wrap blocking work in `tauri::async_runtime::spawn_blocking`. |
 | `AppError` does not implement `Serialize` | Implement `Serialize` for the error or return `String`. |
 
 Permission example:

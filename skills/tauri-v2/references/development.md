@@ -195,6 +195,8 @@ const result = await invoke<string>('my_custom_command', {
 });
 ```
 
+Commands without `async` run on the main thread. Keep them trivial; anything that may block belongs in an async command (see [Async commands](#async-commands)).
+
 Rules:
 
 - Command names must be unique across the whole app, including separate modules.
@@ -242,7 +244,10 @@ A rejected promise on the frontend means the command returned `Err`.
 
 ### Async commands
 
+Tauri prefers async commands for heavy work. Async commands run as separate tasks via `async_runtime::spawn`, so long-running work does not freeze or slow the UI. Commands without the `async` keyword — and without `#[tauri::command(async)]` — run on the main thread. Official docs: <https://v2.tauri.app/develop/calling-rust/#asynchronous-commands>.
+
 ```rust
+// Async I/O: runs on the async runtime.
 #[tauri::command]
 async fn fetch(url: String) -> Result<String, String> {
     reqwest::get(&url)
@@ -252,11 +257,40 @@ async fn fetch(url: String) -> Result<String, String> {
         .await
         .map_err(|e| e.to_string())
 }
+
+// Synchronous work that must leave the main thread.
+#[tauri::command(async)]
+fn read_config(path: String) -> Result<String, String> {
+    std::fs::read_to_string(path).map_err(|e| e.to_string())
+}
 ```
 
+`#[tauri::command(async)]` moves a synchronous function onto the async runtime, but it does not make blocking calls non-blocking: a long blocking task still occupies a runtime worker. For blocking I/O or CPU-bound work inside a command, use `spawn_blocking`:
+
+```rust
+use sha2::{Digest, Sha256};
+
+#[tauri::command]
+async fn checksum(path: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let bytes = std::fs::read(&path).map_err(|e| e.to_string())?;
+        Ok(format!("{:x}", Sha256::digest(&bytes)))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+```
+
+Rules:
+
+- If a command may take longer than a frame or performs I/O or CPU work, make it `async`. Keep only trivial in-memory work synchronous.
 - Async commands cannot borrow arguments across `.await`; take owned types (`String`, `Vec<T>`), not `&str`.
 - If an async command takes any borrowed argument (including `State<'_, T>`), it must return `Result`.
-- Do not block the async runtime with `std::thread::sleep` or synchronous I/O; use `tokio::time::sleep` or spawn blocking work.
+- Do not block the async runtime with `std::thread::sleep`, `std::fs`, or a blocking HTTP client; use `tokio::time::sleep`, async I/O, or `spawn_blocking`.
+- For work that runs for seconds or longer, report progress with a `Channel` (see [Channels](#channels)) instead of leaving `invoke` silent.
+- Do not hold a `std::sync::Mutex` guard across `.await`; this can deadlock the app.
+
+The frontend is unchanged: `invoke` already returns a promise, so `await invoke(...)` resolves when the async command completes.
 
 ### Separate modules
 
@@ -576,6 +610,6 @@ test('calls add', async () => {
 | Async command with `&str` fails | Borrowed data cannot cross `.await` | Take `String`. |
 | State rejection | `State<T>` type mismatch | Match `manage()` exactly. |
 | Event listener never fires | `listen()` result not awaited, or event name/target mismatch | Await the promise; check `emit_to` label. |
-| High CPU / frozen UI | Blocking work on the main thread | Use async or `spawn_blocking`. |
+| Frozen UI while a command runs | Synchronous command doing blocking work on the main thread | Declare it `async` (or `#[tauri::command(async)]`); use `spawn_blocking` for blocking I/O or CPU. |
 | Mobile build cannot find library | Missing `crate-type` or mobile entry point | Add all three crate types and the `mobile_entry_point` attribute. |
 | Sidecar not found | Binary lacks target-triple suffix | Rename with `rustc --print host-tuple`. |

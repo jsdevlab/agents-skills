@@ -1,7 +1,7 @@
 ---
 name: tauri-v2
 description: >-
-  Use this skill for Tauri 2 application work across desktop and mobile: scaffolding projects (including split frontend/Tauri-shell layouts), implementing Rust commands and IPC (invoke, events, channels), file access and app-data paths, managing state and windows, configuring `tauri.conf.json`, capabilities/permissions/CSP, using or authoring plugins, packaging and signing installers, app-store distribution, auto-updates, and CI with GitHub Actions. Trigger it when the user mentions Tauri 2, `src-tauri`, `tauri.conf.json`, `#[tauri::command]`, `invoke`, capabilities or permission-denied errors, `tauri-plugin-*`, `tauri build`, bundle/signing, tauri-action, a separate Tauri shell and frontend project, or Tauri on Android/iOS. Chinese cues — Tauri 2 开发, 桌面应用, 移动端, Rust 后端, 权限配置, 打包, 签名, 自动更新, 插件开发, 发版, 壳项目, 前后端分离. Skip generic frontend work, non-Tauri Rust/Cargo projects, and general CI or Docker tasks unrelated to Tauri.
+  Use this skill for Tauri 2 application work across desktop and mobile: scaffolding projects (including split frontend/Tauri-shell layouts), implementing Rust commands and IPC (async commands, invoke, events, channels), file access and app-data paths, managing state and windows, configuring `tauri.conf.json`, capabilities/permissions/CSP, using or authoring plugins, packaging and signing installers, app-store distribution, auto-updates, and CI with GitHub Actions. Trigger it when the user mentions Tauri 2, `src-tauri`, `tauri.conf.json`, `#[tauri::command]`, async commands, `invoke`, capabilities or permission-denied errors, `tauri-plugin-*`, `tauri build`, bundle/signing, tauri-action, a separate Tauri shell and frontend project, or Tauri on Android/iOS. Chinese cues — Tauri 2 开发, 桌面应用, 移动端, Rust 后端, 异步命令, 界面卡顿, 权限配置, 打包, 签名, 自动更新, 插件开发, 发版, 壳项目, 前后端分离. Skip generic frontend work, non-Tauri Rust/Cargo projects, and general CI or Docker tasks unrelated to Tauri.
 ---
 
 # Tauri 2
@@ -78,6 +78,8 @@ import { invoke } from '@tauri-apps/api/core';
 const message = await invoke<string>('greet', { name: 'World' });
 ```
 
+`greet` is trivial, so it stays synchronous. Commands that touch the network, disk, or CPU should be `async` — synchronous commands run on the main thread and freeze the UI. See [`references/development.md`](references/development.md#async-commands).
+
 ### Layout choices
 
 The generated layout is only the default. Teams often split the frontend from the Tauri shell:
@@ -121,6 +123,7 @@ Tauri 2 denies plugin and window APIs by default. Grant them in `src-tauri/capab
 | Concern | Mechanism | Notes |
 | --- | --- | --- |
 | Frontend → Rust | `invoke('command', args)` | JSON over IPC; commands are `#[tauri::command]` functions. |
+| Command thread | Sync commands run on the main thread; `async` commands run on the async runtime | Any command that may block must be `async`. |
 | Rust → frontend | `emit` / `emit_to`, or `Channel` | Events are small, JSON, many-to-many; channels are ordered and fast for streams. |
 | Shared state | `app.manage(state)` + `State<T>` | Wrap mutable state in `Mutex`; wrong type fails at runtime. |
 | Windows | `WebviewWindowBuilder`, `get_webview_window("label")` | Tauri 2 unified window + webview API. |
@@ -133,6 +136,8 @@ Tauri 2 denies plugin and window APIs by default. Grant them in `src-tauri/capab
 
 - Register every command in `tauri::generate_handler![]`.
 - Return `Result<T, E>` from fallible commands; serialize the error type.
+- Declare commands that do heavy work — network, disk, CPU, long loops — as `async`; sync commands run on the main thread and freeze the UI.
+- Wrap blocking I/O or CPU-bound work inside an async command in `tauri::async_runtime::spawn_blocking`.
 - Use owned types (`String`, `Vec<T>`) in async command parameters.
 - Return `Result` when an async command takes a borrowed handle such as `State<'_, T>`.
 - Scope capabilities to the windows and platforms that need them.
@@ -148,6 +153,7 @@ Tauri 2 denies plugin and window APIs by default. Grant them in `src-tauri/capab
 - Assume a plugin works on mobile without checking its platform support.
 - Put secrets or privileged logic in the frontend; the WebView is the untrusted side.
 - Use `std::thread::sleep` inside async tasks; it blocks the runtime.
+- Put blocking work in a synchronous command; it runs on the main thread and freezes the UI.
 - Rely on `allowlist` from Tauri 1 — it was replaced by capabilities.
 
 ## `tauri.conf.json` Essentials
@@ -230,6 +236,7 @@ Use `^2` or `2` in manifests rather than pinning a patch, unless you have a repr
 | `Command greet not found` | Missing from `generate_handler![]` | Add it to the handler macro. |
 | `fs.write_text_file not allowed` | Missing capability permission or scope | Add the permission and a scoped object to `capabilities/*.json`. |
 | `state not managed for field ...` | `State<T>` type does not match `manage()` exactly | Use `State<'_, Mutex<AppState>>` if you managed `Mutex<AppState>`. |
+| UI freezes or stutters while a command runs | Synchronous command doing blocking I/O or CPU work on the main thread | Declare it `async` (or `#[tauri::command(async)]`); wrap blocking work in `spawn_blocking`. |
 | White/blank window | `devUrl` or `frontendDist` wrong, or frontend build failed | Check `beforeDevCommand` / `beforeBuildCommand`; open DevTools. |
 | Split layout: white screen after build | Frontend was not built, or `frontendDist` points at the wrong repo/path | Build the web project first; resolve `frontendDist` from `src-tauri`; run the Tauri CLI from the shell. |
 | Mobile build fails | Missing Rust targets or Android/iOS SDK env | `rustup target add ...`, set `ANDROID_HOME`/`NDK_HOME` or use Xcode. |
