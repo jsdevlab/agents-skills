@@ -16,6 +16,7 @@ npx skills add jsdevlab/agents-skills
 
 ```bash
 npx skills add jsdevlab/agents-skills --skill api-designer
+npx skills add jsdevlab/agents-skills --skill changelog-generator
 npx skills add jsdevlab/agents-skills --skill changesets
 npx skills add jsdevlab/agents-skills --skill editorconfig
 npx skills add jsdevlab/agents-skills --skill gh
@@ -49,7 +50,7 @@ npx skills add ./skills --skill changesets # one skill
 
 ### As a Claude Code plugin
 
-This repository is also a Claude Code plugin. All twenty skills under `skills/`
+This repository is also a Claude Code plugin. All twenty-one skills under `skills/`
 are auto-discovered.
 
 ```bash
@@ -90,6 +91,7 @@ still installs the latest stable Rust.
 | Skill | What it does | Requirements |
 | --- | --- | --- |
 | [`api-designer`](skills/api-designer/SKILL.md) | Design, standardize, review, and evolve REST/JSON API data structures: field naming and casing, IDs, timestamps, money, enums, nullability, request/response schemas, pagination, RFC 9457 errors, versioning, and OpenAPI 3.1 contracts. | An API surface or OpenAPI document to review; optional Redocly/Spectral/Prism and oasdiff for validation |
+| [`changelog-generator`](skills/changelog-generator/SKILL.md) | Generate and update changelogs, release notes, and release handover summaries from git commits, merged PRs, diffs, tags, or a change list: Keep a Changelog structure, Conventional Commits classification, SemVer bumps, breaking-change and deprecation entries, known issues and deferred work, and append-only history. | Git history to read; optional `gh` CLI for merged PRs, issues, and GitHub Releases |
 | [`changesets`](skills/changesets/SKILL.md) | Create, version, and publish npm packages with Changesets: semver bumps, changelogs, `changeset version` / `changeset publish`, `changesets/action@v2` CI with npm trusted publishing, prereleases, and snapshots. | Node.js 22.11+, 24, or 26+; `@changesets/cli` v3; pnpm `>=10`, npm `>=10.9`, or yarn `>=4.5.2` |
 | [`editorconfig`](skills/editorconfig/SKILL.md) | Create and maintain `.editorconfig` files that match a repository's languages and formatters: indentation, line endings, charset, trailing whitespace, final newlines, glob sections, monorepo overrides, Markdown/Makefile/Go exceptions, and alignment with Prettier, rustfmt, gofmt, and Black. Includes `editorconfig-checker` CI/pre-commit validation. | A repository whose editors or formatters need a shared baseline; optional `editorconfig-checker` v4 and Go/Docker for CI |
 | [`gh`](skills/gh/SKILL.md) | Use the GitHub CLI for GitHub-side work: prefer `gh` over `git`/web for cloning, forking, syncing, PRs, issues, reviews, comments, releases, Actions, search, and API calls; structured `--json`/`--jq` output, pagination, templates, auth, GHES, and troubleshooting. | `gh` installed and authenticated; a GitHub remote; optional `GH_TOKEN` for automation |
@@ -135,6 +137,16 @@ skills/
 │       ├── errors.md
 │       ├── versioning-evolution.md
 │       └── openapi-contracts.md
+├── changelog-generator/
+│   ├── SKILL.md
+│   ├── evals/
+│   │   └── evals.json
+│   └── references/
+│       ├── format.md
+│       ├── writing.md
+│       ├── versioning.md
+│       ├── sources.md
+│       └── tooling.md
 ├── changesets/
 │   ├── SKILL.md
 │   └── references/

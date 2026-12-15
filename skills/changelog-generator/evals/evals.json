@@ -1,0 +1,87 @@
+{
+  "skill_name": "changelog-generator",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "为 `{repo}` 生成从上一个 tag `v1.2.0` 到 `HEAD` 的 changelog 并更新 `CHANGELOG.md`。仓库使用 Conventional Commits；范围内有常规 feat/fix/perf 提交，也有 docs、test、ci 和 merge 提交，其中一个提交带 `!` 标记 breaking change。请决定符合 SemVer 的下一个版本号，用 ISO 日期新增版本条目，按 Keep a Changelog 分类，保留已有历史条目不变。把被过滤为 noise 的提交及理由、版本号判断依据写到 NOTES.md。",
+      "expected_output": "CHANGELOG.md gains a new dated version section at the top with a SemVer-correct version, the breaking change in a leading section with its migration action, entries rewritten around user-visible outcomes, existing history untouched, and noise commits plus the version decision explained in NOTES.md.",
+      "files": [],
+      "expectations": [
+        "CHANGELOG.md has a new version heading above v1.2.0 with an ISO YYYY-MM-DD date",
+        "The version is a MAJOR bump from the previous release because the range contains a breaking change, and NOTES.md explains the decision",
+        "The breaking change appears in a Breaking Changes section above the standard categories and states the migration action",
+        "feat commits appear under Added, fix commits under Fixed, and user-visible perf under Changed",
+        "Entries are rewritten as bold outcome leads with cause and fix, not raw commit subjects",
+        "docs, test, ci, and merge commits are excluded from the changelog and listed in NOTES.md with reasons",
+        "Existing published entries are unchanged and append-only history is preserved",
+        "The changelog follows the existing file's link and reference conventions and does not add raw commit hashes to user-facing text",
+        "Every user-visible commit in the range appears exactly once"
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "`{repo}` 自上一版本以来的改动中：删除了公开的 `--legacy-export` CLI 标志并提供了迁移指南；重命名了 REST API 的 `POST /v2/events` 响应字段；把旧版 webhook 格式标记为 deprecated，计划在 3.0 移除；另有若干修复。请更新 `CHANGELOG.md` 并决定版本号。不得修改已有的历史条目。把版本号理由写到 NOTES.md。",
+      "expected_output": "A new major version section above the previous release with a Breaking Changes section leading: both the removed flag and the renamed response field state the affected surface, required action, and migration link; a Deprecated entry names the removal release and replacement; fixes appear under Fixed; prior history and older entries are untouched.",
+      "files": [],
+      "expectations": [
+        "The new version is a MAJOR bump and NOTES.md explains why",
+        "Both breaking changes appear in a leading Breaking Changes section above the standard categories",
+        "Each breaking entry names the affected surface, the required migration action, and links the migration guide",
+        "The removed flag is recorded and is not duplicated under both Breaking Changes and Removed",
+        "The Deprecated entry names the 3.0 removal and the replacement or migration path",
+        "The API field rename is described from the caller's perspective rather than as a code diff",
+        "Fixed entries explain the failure mode",
+        "No published or historical entry is edited, reordered, or deleted",
+        "The changelog follows the existing file's category and reference conventions"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "根据 `{repo}` 的 `CHANGELOG.md` 和上一个 tag 以来的提交，为不读代码的用户写 release notes，并把它作为草稿 GitHub release 创建（tag 用最新版本）。要求：说明变更内容、影响谁、需要做什么；包含一个已知问题和一个延后事项；不要夸大；不要出现提交哈希或内部实现术语；与 `CHANGELOG.md` 保持一致。",
+      "expected_output": "User-facing release notes with highlights, important changes or upgrade steps, bug fixes, and labeled known issues and deferred items, free of commit hashes and marketing language; a draft GitHub release whose body matches the notes; the facts agree with CHANGELOG.md.",
+      "files": [],
+      "expectations": [
+        "A draft GitHub release exists for the version tag and its body is the release notes",
+        "The notes state what changed, who is affected, and what users must do",
+        "The notes contain a labeled Known issues item and a labeled Deferred items item",
+        "No commit hashes, raw PR numbers, or unexplained internal symbols appear in the user-facing notes",
+        "No marketing or hype words appear, such as powerful, seamless, blazing fast, or revolutionary",
+        "The facts in the release notes match CHANGELOG.md and do not contradict it",
+        "The breaking change, if any, has a plain-language upgrade step",
+        "The draft has not been published as a public release"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "`{repo}` 的改动已合并到 `main` 但尚未部署；数据库迁移要等运维在发布窗口执行，部署顺序要求先迁移再部署 worker。测试已经跑过：`cargo test` 通过，端到端测试没有跑。请写发布说明和交给评审者/运维的交接总结，不能把已合并写成已部署或已验证。",
+      "expected_output": "A handover summary with the seven ordered sections, verification status listing exact commands and results plus what was not checked, honest caveats, residual risks and what not to do, and state/owed steps with the migration before the worker deployment and the wrong-order consequence; release notes that state the change is implemented and not yet deployed.",
+      "files": [],
+      "expectations": [
+        "The handover summary covers the seven sections in order: why, what shipped, where to point review, verification status, caveats and mistakes, residual risks and what not to do, state and what is owed",
+        "Verification status names the exact cargo test command and result and states that end-to-end tests were not run",
+        "The summary distinguishes merged (implemented), deployed, and externally verified states",
+        "Neither the handover summary nor the release notes claims deployment or verification that did not happen",
+        "Deferred items state that operations must run the migration before the worker deploy",
+        "The ordered steps state the consequence of deploying the worker before the migration",
+        "Residual risks prohibit deploying out of order",
+        "The release notes agree with the handover summary on status"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "`{repo}` 没有使用 Conventional Commits，PR 以 squash merge 合并并带有 `type:` 和 `area:` labels。请补齐自上次发布 tag 以来缺失的 `CHANGELOG.md` 条目：从 PR labels、标题、关联 issue 和 diff 归类；跳过仅 CI、docs、test 的 PR 和琐碎修改；无法确定用户影响的 PR 不要编造，在 NOTES.md 中列明。保留已有条目不变。",
+      "expected_output": "Missing entries added for the user-visible PRs in the release range, classified using PR labels, titles, issues, and diffs; CI/docs/test-only and trivial PRs dropped and explained in NOTES.md; ambiguous PRs listed as unclassified in NOTES.md; existing entries untouched.",
+      "files": [],
+      "expectations": [
+        "The range is determined from the previous release tag to HEAD or the current release",
+        "User-visible PRs in the range are each represented by one entry",
+        "PRs limited to CI, docs, or tests, and trivial edits, are excluded from CHANGELOG.md and listed in NOTES.md with reasons",
+        "Entries are classified using PR labels and titles, with the diff checked where the title is unclear",
+        "Ambiguous PRs are reported in NOTES.md as unclassified rather than given invented impact",
+        "Entries are rewritten as user-facing outcomes rather than pasting PR titles",
+        "Existing published entries are unchanged",
+        "The report states the range, the commands or queries used, and counts"
+      ]
+    }
+  ]
+}
