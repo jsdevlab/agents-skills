@@ -1,14 +1,14 @@
 ---
 name: readme
 description: >-
-  Use this skill to write, rewrite, audit, or update a repository README.md from the repository's actual state: choose sections for libraries, CLIs, apps, services, monorepos, plugins, skill collections, templates, and internal tools; write a clear title, one-sentence description, and copy-pasteable quickstart; replace stale badges, dead links, outdated screenshots, and duplicated docs; and verify commands, paths, versions, and claims. Trigger it when the user mentions README, README.md, repo landing page, README badges, README review, README cleanup, broken README links, README lint, or README drift. Chinese cues — README, README 更新, README 审查, README 模板, README 过时, 项目说明, 项目介绍, 快速开始, 安装说明, 文档与代码不一致. Skip CONTRIBUTING, CHANGELOG, API reference pages, docs-site pages, repository About/topics, package metadata descriptions, and general prose editing that is not about a README.
+  Use this skill to write, rewrite, audit, update, or beautify a repository README.md from the repository's actual state: choose sections by project type, write a clear title, one-sentence description, and copy-pasteable quickstart; polish presentation with badges, centered headers or heroes, gitmoji/emoji section markers, tables of contents, alerts, and GitHub-safe visuals; replace stale badges, dead links, outdated screenshots, and duplicated docs; and verify commands, paths, versions, and claims. Trigger it when the user mentions README, README.md, repo landing page, README badges, README visuals, README review, README cleanup, README lint, or README drift, or asks to beautify or redesign a README. Chinese cues — README, README 更新, README 审查, README 模板, README 美化, 美化 README, README 排版, README 过时, 项目说明, 项目介绍, 快速开始, 安装说明, 文档与代码不一致. Skip CONTRIBUTING, CHANGELOG, API docs, docs-site pages, repository About/topics, package metadata, and general prose editing outside READMEs.
 ---
 
 # README
 
 A README is the project's landing page. Most visitors read it and nothing else, and they decide within seconds whether the project is for them. It has two jobs: tell a newcomer what the project is and who it is for, and get a user to a working result on the first try.
 
-Accuracy outranks polish. A plain README whose install command works is better than a beautiful one that sends people down a broken path. Treat every command, version, path, badge, and screenshot as a claim that must trace back to the repository.
+Accuracy outranks polish, but polish still earns its place. A plain README whose install command works beats a beautiful one that sends people down a broken path; once the facts are right, visual structure helps readers scan and trust the page. Treat every command, version, path, badge, screenshot, and visual as a claim that must trace back to the repository.
 
 This skill covers the root README, secondary READMEs in a monorepo, and READMEs that package registries display on their project pages. It does not turn a README into full documentation; that belongs in `docs/`, a docs site, or the code itself.
 
@@ -21,8 +21,9 @@ This skill covers the root README, secondary READMEs in a monorepo, and READMEs 
 5. **Write the first screen.** Put the name, a one-sentence description, and the fastest path to a working result above the fold. See [The first screen](#the-first-screen).
 6. **Write the quickstart from a clean checkout.** Use one canonical install path, exact prerequisites, and an example that produces visible output.
 7. **Fill the remaining sections** — features, usage, configuration, docs links, development, license — with the rules in [Section guide](#section-guide).
-8. **Validate** the result with [`references/validation.md`](references/validation.md): run documented commands, check links and badges, confirm versions against manifests, and render the Markdown.
-9. **Report outside the README.** Tell the user which claims you verified, what you changed, and what you could not verify. Do not present guesses as facts.
+8. **Beautify the presentation** with [`references/beautifying.md`](references/beautifying.md) after the facts are right: derive a small visual direction from the project, add a centered header and compact badge row, apply one consistent gitmoji/emoji scheme to section headings, add a TOC for long files, and use real screenshots or project-native visuals with alt text. Keep visuals subordinate to accuracy and accessibility; never hide commands or warnings in images.
+9. **Validate** the result with [`references/validation.md`](references/validation.md): run documented commands, check links and badges, confirm versions against manifests, and render the Markdown at desktop and mobile widths in light and dark mode.
+10. **Report outside the README.** Tell the user which claims you verified, what you changed (content and visuals), and what you could not verify. Do not present guesses as facts.
 
 ## The first screen
 
@@ -32,9 +33,11 @@ A visitor who scrolls one screen should already know three things: what this is,
 - **The description is one sentence** directly below the H1. A reliable shape is: `<Project> is a <category> for <audience> that <outcome>.`
   - Good: "`acme` is a TypeScript framework for building server-rendered web apps with file-based routing."
   - Weak: "A powerful, modern, next-generation framework for the future of the web."
-- **Badges are optional; zero to four is plenty.** Use them when they answer a reader's question: is it building, what version is current, what license applies. Drop decorative badges.
+- **Badges are optional; keep one compact row of two to six informative badges.** Use them when they answer a reader's question: is it building, what version is current, what license applies. Drop decorative badges and badge walls.
 - **Choose one call to action**: an install command, a quickstart block, or a real screenshot/GIF. Do not stack all three before the reader knows what the project is.
 - **Hero media must be the real product**, current, compressed, and given alt text. A mockup that shows behavior the app does not have is a false claim.
+- **Emoji and visuals serve scanning, not decoration.** When beautifying, use one consistent gitmoji-style emoji per section heading and sparingly in lists; keep all meaning in text and give every meaningful image alt text. See [`references/beautifying.md`](references/beautifying.md).
+- **A centered header is optional polish.** A centered title, one-sentence description, and badge row is often enough; a hero banner earns its place only when it carries real project identity or proof.
 
 ## Choose the shape
 
@@ -55,8 +58,9 @@ A visitor who scrolls one screen should already know three things: what this is,
 | --- | --- | --- |
 | Title (H1) | Always | Project or repository name. Exactly one H1. |
 | Description | Always | One sentence: what it is, who it is for, what it does. No hype. |
-| Badges | They add signal | 0–4; each points at its real target: workflow, registry, or `LICENSE`. |
-| Demo | The product is visual | Current screenshot/GIF with alt text; no customer data. |
+| Badges | They add signal | One compact row of 0–6; consistent style; each points at its real target: workflow, registry, or `LICENSE`. |
+| Hero / Demo | The product is visual or needs identity | Real current screenshot/GIF or project-native hero with alt text; no customer data or decorative banners. |
+| Table of contents | The README is long | 5–8 anchor links; verify anchors after emoji headings; optional because GitHub shows an outline. |
 | Features | Users can see the capabilities | 3–6 bullets, outcome-first, specific. Not a changelog. |
 | Prerequisites | Install or run needs anything | Exact runtime versions, OS caveats, external services. |
 | Installation | The project is consumed or run | One canonical path first; alternatives below. Copy-pasteable. |
@@ -84,12 +88,14 @@ The full decision rules for each section, monorepo README boundaries, and locali
 - **Show expected output** for the quickstart so readers can tell success from failure.
 - **Avoid words that shift blame or add no information**: simply, just, easy, obviously, of course, powerful, seamless, blazing fast, revolutionary, next-generation.
 - **Avoid time-relative claims** ("new", "recently", "soon") unless anchored to a date or issue link.
-- **Use GFM deliberately**: fenced code with language tags, relative links for repository files (absolute URLs when the README is rendered on a package registry), tables with header rows, and GitHub alerts (`> [!NOTE]`) sparingly.
+- **Use GFM deliberately**: fenced code with language tags, relative links for repository files (absolute URLs when the README is rendered on a package registry), tables with header rows, and GitHub alerts (`> [!NOTE]`) sparingly. Small HTML for visual alignment (centered header, `<picture>` for dark mode, `<details>` for long optional content) is acceptable on GitHub; keep critical content in plain Markdown because package registries may strip HTML.
 - **Keep secrets out.** No real tokens, private hostnames, customer data, or personal information in examples or screenshots.
 - **Keep development and testing records out of the README.** Test output, commands you ran, CI logs, "not verified" notes, stub/placeholder disclosures, TODOs, and NOTES.md content are not user documentation. Put verification reports in the PR description, commit message, or a separate `NOTES.md`; document the product as users experience it. If a manifest description promises behavior the code does not implement, describe the interface rather than repeating the promise.
 - **In a monorepo or workspace, every package or module gets its own README.** The root README is the map: it names each package, links its README, and covers shared setup and workspace commands. The package README owns that package's install, usage, configuration, and development details. If a package has no README, add one or flag it instead of copying its details into the root.
 - **Match the project's language.** Keep one primary README language; if translations exist, link them and state whether they can lag.
-- **Respect accessibility**: descriptive link text, alt text on images, sequential headings, and no meaning conveyed by color or emoji alone.
+- **Respect accessibility**: descriptive link text, alt text on images, sequential headings, and no meaning conveyed by color or emoji alone; emoji are scanning aids, never the only label for status.
+- **Use gitmoji-style emoji consistently when beautifying.** One leading emoji per section heading from a recognized set (`## ✨ Features`, `## 📦 Installation`), sparingly in feature lists, never on every bullet or as the only status marker. Keep the heading text intact; GitHub emoji anchors gain a leading hyphen (`#-features`).
+- **Do not decorate a surgical update.** Leave the existing visual style alone when the user asked for a factual fix; beautify only when asked or when creating or rewriting a README, and derive the look from the project's identity and real proof.
 
 More detail: [`references/writing.md`](references/writing.md).
 
@@ -106,6 +112,8 @@ Drift, not bad writing, is the usual problem. A README written at launch keeps a
 7. **Keep development records out.** Never move test output, command transcripts, "not verified" notes, stub disclosures, or NOTES.md content into the README. The verification report belongs in the conversation, PR, or NOTES.md.
 8. **Report** what was verified, what changed, and what remains uncertain — outside the README.
 
+Beautification is its own mode. When the user asks to make a README more beautiful, verify the facts first, then follow [`references/beautifying.md`](references/beautifying.md) and preserve accurate content and working structure; do not add emoji, badges, or layout changes during a surgical fix.
+
 Preservation rules, update triggers, and worked examples: [`references/updating.md`](references/updating.md).
 
 ## Quality gate
@@ -115,6 +123,9 @@ Preservation rules, update triggers, and worked examples: [`references/updating.
 - [ ] Every documented command, flag, path, and version matches the repository.
 - [ ] Links resolve; badges point at the right repository, workflow, and branch.
 - [ ] Images are current and have alt text.
+- [ ] Visual polish serves hierarchy and proof: one compact badge row, a consistent emoji scheme, and no badge wall or emoji overload.
+- [ ] Every meaningful image and SVG has descriptive alt text; text in visuals is short and repeated in Markdown; visuals render in light and dark mode at desktop and mobile widths.
+- [ ] TOC links and emoji-heading anchors resolve; install commands and warnings remain copyable Markdown, not images.
 - [ ] No duplicated CONTRIBUTING, CHANGELOG, or license text.
 - [ ] Configuration options and defaults match the actual configuration source.
 - [ ] If the package is published, its registry page renders the README correctly (absolute images and links).
@@ -133,6 +144,7 @@ Validation commands and tool setup: [`references/validation.md`](references/vali
 | Decide sections, README vs other docs, monorepo and secondary READMEs | [`references/structure.md`](references/structure.md) |
 | Copy-paste skeletons for libraries, CLIs, apps, services, monorepos, plugins, internal tools | [`references/templates.md`](references/templates.md) |
 | Voice, taglines, code samples, links, badges, media, accessibility, localization, package-registry rendering, status vs development records | [`references/writing.md`](references/writing.md) |
+| Visual direction, header/hero, badges, gitmoji/emoji scheme, TOC and layout components, screenshots, SVG canvas rules, motion, dark mode | [`references/beautifying.md`](references/beautifying.md) |
 | Audit drift, choose an update mode, preserve content, move docs out, reporting | [`references/updating.md`](references/updating.md) |
 | Link checking, linting, rendering, consistency checks, CI automation, review checklist | [`references/validation.md`](references/validation.md) |
 
@@ -146,6 +158,11 @@ Validation commands and tool setup: [`references/validation.md`](references/vali
 | Links return 404 | Renamed files, moved docs, changed headings | Run a link checker; update relative paths and anchors. |
 | README contradicts the manifest | Name/version/license/runtime drift | Reconcile with the manifest; one source of truth. |
 | Screenshots are outdated | UI changed after the capture | Replace or remove; stale media is worse than none. |
+| README is accurate but flat | No visual hierarchy; wall of text | Add a centered header, compact badge row, emoji section markers, TOC, and real proof per `references/beautifying.md`. |
+| Emoji overwhelm the content | Emoji on every heading, bullet, and cell | One leading emoji per section heading and only meaningful feature bullets; keep text labels. |
+| Badge wall pushes description down | Too many or decorative badges | Keep one compact row of 0–6 linked badges that answer real questions. |
+| Hero or diagram unreadable | Tiny SVG text, dense labels, no background for dark mode | Use a 1200-wide viewBox with type sized for a 900px render, supply a background, test 360px mobile and light and dark mode. |
+| TOC anchor 404 after emoji | GitHub strips emoji into a leading hyphen (`#-features`) | Update the TOC anchor and run a fragment link checker. |
 | README duplicates the docs site | Documentation copied into the landing page | Summarize and link. |
 | Quickstart is not copy-pasteable | Placeholders, missing prerequisites, partial commands | Run it end to end and add the missing steps. |
 | README reads like a development log | Test output, commands run, verification notes, or WIP status written as documentation | Move them to NOTES.md or the PR; keep only product-level status. |
@@ -161,5 +178,8 @@ Validation commands and tool setup: [`references/validation.md`](references/vali
 - Make a README: <https://www.makeareadme.com/>
 - Standard Readme: <https://github.com/RichardLitt/standard-readme>
 - Shields.io badges: <https://shields.io/>
+- Gitmoji: <https://gitmoji.dev/>
+- Beautify GitHub README: <https://github.com/oil-oil/beautify-github-readme>
+- GitHub emoji markup: <https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#using-emojis>
 - lychee link checker: <https://github.com/lycheeverse/lychee>
 - markdownlint: <https://github.com/DavidAnson/markdownlint>

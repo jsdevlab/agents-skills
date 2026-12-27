@@ -11,6 +11,7 @@ README prose has a job: help a reader decide and then succeed. Every style choic
 - [Lists and tables](#lists-and-tables)
 - [Code samples](#code-samples)
 - [Links](#links)
+- [Emoji and icons](#emoji-and-icons)
 - [Badges](#badges)
 - [Images and media](#images-and-media)
 - [READMEs on package registries](#readmes-on-package-registries)
@@ -107,6 +108,21 @@ Quantities are persuasive only when they are real and reproducible. "Handles 10k
 - Check links before publishing; see [validation.md](validation.md).
 - If a link may require authentication, say so next to it.
 
+## Emoji and icons
+
+Emoji give readers visual anchors for scanning headings and feature lists. They are decoration and orientation, never information.
+
+- Use one consistent set, chosen by meaning from the [gitmoji](https://gitmoji.dev/) palette or the repository's existing style. Do not rotate through arbitrary emoji.
+- Use Unicode emoji in README files for portability. Save `:shortcode:` forms for commit messages and systems that render them.
+- Put at most one leading emoji on a section heading (`## ✨ Features`) and keep the heading text intact. Emoji on every heading or bullet turn the page into noise.
+- Feature bullets may carry an emoji when each one maps to a meaning (⚡️ performance, 🔒 security, 🎨 UI, ♿️ accessibility, 🌐 localization). Keep most prose emoji-free.
+- Never use emoji as the only carrier of a status or category; pair it with a text label ("✅ Supported", "❌ Not supported") in a table with headers. Screen readers announce emoji names.
+- Keep emoji out of commands, code spans, file paths, link text, and alt text.
+- Match the project's register. Internal tools, security documents, and formal specs often read better plain. Do not add emoji during a surgical update; when beautifying, apply the scheme consistently.
+- Emoji become part of GitHub heading anchors: the emoji is stripped and the space after it becomes a leading hyphen (`## ✨ Features` becomes `#-features`). Update TOC links and check fragments after adding emoji.
+
+Section-by-section picks and visual direction are in [`beautifying.md`](beautifying.md#gitmoji-and-emoji).
+
 ## Badges
 
 A badge is a small, live status claim. Use it only when the status is one the reader cares about.
@@ -126,7 +142,8 @@ Rules:
 
 - Wrap the badge image in a link to the thing it reports: workflow, registry page, or `LICENSE`.
 - Give the image meaningful alt text, typically the status it reports.
-- Zero to four badges is plenty. A wall of badges pushes the description off the first screen.
+- Keep one compact row, typically two to six informative badges; zero is fine when none add signal. A wall of badges pushes the description off the first screen.
+- Use one consistent badge style across the row (`flat`, `flat-square`, `plastic`, or `for-the-badge`); see [beautifying.md](beautifying.md#badges).
 - Prefer dynamic badges over static ones; a hard-coded version badge is stale within a release.
 - Do not add badges for services the repository does not use, forks that no longer exist, or private endpoints that readers cannot open.
 - If a badge needs authentication or a private token, do not put it in a public README.
@@ -142,6 +159,7 @@ Rules:
 - For dark mode, GitHub supports `<picture>` with `media="(prefers-color-scheme: dark)"`; use it only when one image does not read well in both themes.
 - Avoid huge media above the fold; it delays the information readers need and can dominate mobile screens.
 - Do not use an image where text or a code block would be searchable and accessible.
+- For hero headers, visual direction, showcase composition, SVG canvas limits, and dark-mode assets, see [`beautifying.md`](beautifying.md).
 
 ## READMEs on package registries
 
@@ -189,7 +207,7 @@ Supported types are `NOTE`, `TIP`, `IMPORTANT`, `WARNING`, and `CAUTION`. Use th
 - Keep exactly one H1 and sequential heading levels; screen readers use headings as the outline.
 - Write alt text for every meaningful image. Decorative images can use empty alt text.
 - Use descriptive link text; "read more" links are indistinguishable when read out of context.
-- Do not convey status or meaning with color alone. Pair color with text or an icon plus a label.
+- Do not convey status or meaning with color or emoji alone; pair it with a text label.
 - Use real tables with header rows, not aligned spaces or images of tables.
 - Keep line lengths and table widths manageable; wide tables scroll horizontally on mobile.
 - Avoid ALL CAPS for emphasis; use bold or a short sentence.

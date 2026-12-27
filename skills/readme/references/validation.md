@@ -99,7 +99,7 @@ npx markdown-link-check README.md
 Rules:
 
 - Relative links resolve from the directory containing the README: root README links are relative to the repository root, and package README links are relative to the package directory. Verify the target path exists at the current commit.
-- GitHub heading anchors are generated from the heading text: lowercase, spaces to hyphens, most punctuation removed, and duplicate headings get `-1`, `-2`, and so on. Prefer linking to a file when the anchor is likely to change.
+- GitHub heading anchors are generated from the heading text: lowercase, spaces to hyphens, most punctuation removed, and duplicate headings get `-1`, `-2`, and so on. Emoji are stripped, leaving a leading hyphen when a heading starts with an emoji (`## ✨ Features` becomes `#-features`). Prefer linking to a file when the anchor is likely to change.
 - Follow redirects and prefer the canonical destination.
 - Treat external failures carefully: a timeout is not proof that a link is dead. Retry before changing it, and do not silently remove a working link because a server was briefly down.
 - If an external resource requires authentication, say so next to the link rather than removing it.
@@ -128,7 +128,7 @@ Rules that matter for READMEs:
 | MD040 fenced-code-language | Untagged blocks lose syntax highlighting |
 | MD041 first-line-heading | Ensures the document starts with a title rather than frontmatter or badges |
 | MD051 link-fragments | Catches anchors that no longer match a heading |
-| MD033 no-inline-html | Too much raw HTML hurts portability and accessibility |
+| MD033 no-inline-html | Too much raw HTML hurts portability and accessibility | Beautified READMEs legitimately use small HTML blocks (`<p align="center">`, `<details>`, `<picture>`); allow those elements in the linter config instead of dropping the visual layer |
 | MD034 no-bare-urls | Bare URLs may not link consistently and are poor link text |
 | MD013 line-length | Often disabled for READMEs; prose lines are fine long, code lines are not |
 
@@ -150,6 +150,10 @@ Prettier normalizes tables and can wrap prose when configured; run it only when 
 - Check that relative links and images resolve in the rendered view.
 - If the package is published, open its registry page and repeat the image and link checks; relative paths that work on GitHub often break there.
 - Check dark mode when the project supports it, especially screenshots and badges.
+- Check the visual layer: centered header and badge row render, badges resolve in light and dark mode, and the description and first action stay above the fold on desktop and mobile.
+- Check every emoji renders (no tofu boxes), carries no meaning alone, and does not break heading anchors or TOC links.
+- Check SVG/PNG assets at GitHub content width (~900px) and mobile width (~360px), in light and dark mode; text inside images is legible and repeated in Markdown.
+- Check `<details>` and alert blocks render; nothing critical (install, prerequisites, warnings) is hidden inside a disclosure or an image.
 - Check the document outline: one H1, sensible H2s, no accidental headings created by `#` inside code blocks.
 
 ## Consistency checks
@@ -225,6 +229,7 @@ Ask each reader's question:
 
 - [ ] Can I tell what this is, who it is for, and whether it applies to me within one screen?
 - [ ] Is the project's maturity and support status clear?
+- [ ] Does the visual presentation help me find the value and first action, or push them below badges and banners?
 
 **User**
 
@@ -256,6 +261,7 @@ Some of the most important qualities need human judgment:
 - whether the quickstart is understandable to someone who does not know the project;
 - whether screenshots are current and representative;
 - whether the tone fits the community;
+- whether the visual direction fits the project and emoji clarify rather than distract;
 - whether a translation is accurate and current.
 
 Do not present static checks as proof that the README is good. Report what was verified, what was not, and what still needs a maintainer's review.

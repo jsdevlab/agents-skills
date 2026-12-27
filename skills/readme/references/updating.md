@@ -36,6 +36,7 @@ A README that is merely plain is not a problem. A README that confidently gives 
 | Surgical | One known drift: a rename, a version bump, a dead link, a new prerequisite | The smallest diff that makes the README true again |
 | Refresh | Facts are mostly right, but structure, scope, or tone needs work | A reorganized README with verified claims |
 | Rewrite | The project's identity, audience, or product changed and the old README cannot be salvaged | A new README, with a summary of what was replaced |
+| Beautify | Facts are mostly right but presentation is flat or inconsistent, and the user asked to beautify | Verified content kept; header, badges, emoji scheme, layout, and real visuals polished per [`beautifying.md`](beautifying.md) |
 | Audit-only | The user asked for a review or a report and did not authorize edits | A claim table with verdicts and suggested fixes |
 
 When the user asks to "update" without qualification, prefer surgical. It is easier to review, preserves the author's intent, and avoids turning a factual fix into an opinionated rewrite. Escalate to refresh or rewrite only when the structure itself is the problem.
@@ -85,7 +86,7 @@ For commands, run them from a clean checkout when possible. For feature descript
 3. **Broken links, badges, and media** — 404s, dead workflows, missing images.
 4. **Duplicated or misplaced content** — docs copied into the README, contribution rules that belong in `CONTRIBUTING.md`.
 5. **Development and testing records** — remove test output, command transcripts, "not verified" notes, stub disclosures, and WIP notes from the README; move them to `NOTES.md` or the pull request.
-6. **Style and tone** — only after the facts are right, and only when the user asked for a refresh.
+6. **Style, tone, and visual polish** — only after the facts are right, and only when the user asked for a refresh or beautification ([`beautifying.md`](beautifying.md)).
 
 Fixing style first produces a beautifully written README that still fails.
 
@@ -95,6 +96,7 @@ Fixing style first produces a beautifully written README that still fails.
 - Keep the existing structure when it serves the reader. Reordering is a real change; do it for a reason.
 - Keep external links unless they are broken; do not replace a working link with a search result.
 - Keep screenshots that are still current.
+- Keep the existing badge style, emoji scheme, and current visual assets; refresh them only in beautify mode.
 - Keep the project's language. Do not switch languages during a factual update.
 - Do not "fix" unrelated sections in a targeted update. Note them for a follow-up instead.
 
@@ -194,4 +196,5 @@ Report: "Updated the package name, Node requirement, badge target, and two docum
 - [ ] Content that belongs elsewhere has been moved or linked, not duplicated.
 - [ ] The README contains no test output, command transcripts, "not verified" notes, stub disclosures, TODOs, or WIP records.
 - [ ] The diff is limited to what the update requires; unrelated sections are unchanged.
+- [ ] Visual polish follows [`beautifying.md`](beautifying.md): consistent emoji, linked badges, descriptive alt text, valid TOC anchors, and no instructions hidden in images.
 - [ ] The report distinguishes verified, changed, and unverified items.

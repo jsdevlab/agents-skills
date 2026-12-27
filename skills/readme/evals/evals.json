@@ -80,6 +80,24 @@
         "The README does not contain development or testing records such as test output, command transcripts, unverified notes, stub or placeholder disclosures, or NOTES.md content",
         "NOTES.md records what was verified, what changed, and what remains uncertain"
       ]
+    },
+    {
+      "id": 5,
+      "prompt": "`{repo}` 的 README 内容准确但很朴素，看起来很平。请在保持所有命令、版本和事实不变的前提下美化 README：添加一个居中的 header 和一组有意义的 badge，用一致的 gitmoji 风格 emoji 标记章节，加一个指向各章节的目录，并用仓库里真实存在的截图或生成一个简洁的 GitHub 安全 SVG banner（如果仓库没有真实截图，不要编造产品图）。改动后确保链接、锚点和 alt 文本有效，且不引入夸张的营销词。把视觉方案和未验证的内容写到 NOTES.md。",
+      "expected_output": "A visually polished README with a centered header and compact meaningful badge row, consistent emoji section markers from a recognized gitmoji-style set, a working table of contents, real proof or no fake imagery, alt text and accessible meaning preserved, all previous verified facts and commands unchanged, and NOTES.md describing visual choices and unverified items.",
+      "files": [],
+      "expectations": [
+        "The original install command, usage examples, versions, and factual claims are unchanged",
+        "The header centers the project name and one-sentence description above any badges",
+        "Badges are a compact, linked, meaningful set with no decorative or invented badges",
+        "Section headings use a consistent emoji style with at most one leading emoji each",
+        "Emoji and visuals never carry meaning alone; headings keep readable text and status has plain text labels",
+        "A table of contents links resolve to the actual section anchors after emoji headings",
+        "Any screenshot or SVG is real project material or a clearly project-specific title visual, never fabricated proof or stock imagery",
+        "Every meaningful image or SVG has descriptive alt text",
+        "No emoji overload, marketing hype words, or invented claims are introduced",
+        "NOTES.md records the visual direction and any unverified items"
+      ]
     }
   ]
 }

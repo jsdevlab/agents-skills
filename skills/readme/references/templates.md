@@ -2,6 +2,8 @@
 
 Copy the skeleton closest to the project type, delete sections that do not apply, and replace every placeholder. These are starting points, not a required order: a small library can drop most of the section headings, and a complex app may need extra ones. The skeletons target repository-hosted READMEs; if the file is also shown on a package registry, check [READMEs on package registries](writing.md#readmes-on-package-registries).
 
+The skeletons are plain by design. To add a centered header, consistent gitmoji or emoji section headings, a badge row, a table of contents, or real visuals, read [`beautifying.md`](beautifying.md) and use the [Beautified README](#beautified-readme) layer.
+
 ## Contents
 
 - [Library](#library)
@@ -13,6 +15,7 @@ Copy the skeleton closest to the project type, delete sections that do not apply
 - [Skill collection or plugin](#skill-collection-or-plugin)
 - [Template or boilerplate](#template-or-boilerplate)
 - [Internal tool](#internal-tool)
+- [Beautified README](#beautified-readme)
 
 ## Library
 
@@ -411,3 +414,78 @@ An internal tool that <outcome> for <team or audience>.
 
 Internal use only.
 ````
+
+## Beautified README
+
+Apply this visual layer on top of the template that fits the project. Keep only what the repository can support: every badge points at a real target, every screenshot shows the current product, and every claim is verified. Delete any element the project cannot back up.
+
+````markdown
+<p align="center">
+  <img src="./assets/readme/hero.svg" width="100%" alt="acme turns OpenAPI specs into typed TypeScript clients">
+</p>
+
+<h1 align="center">acme</h1>
+
+<p align="center">
+  A CLI that turns OpenAPI specs into typed TypeScript clients.
+</p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/acme"><img alt="npm version" src="https://img.shields.io/npm/v/acme.svg?style=flat-square"></a>
+  <a href="https://github.com/OWNER/REPO/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square"></a>
+</p>
+
+## 📖 Table of contents
+
+- [✨ Features](#-features)
+- [📦 Installation](#-installation)
+- [🚀 Quick start](#-quick-start)
+- [🔧 Configuration](#-configuration)
+- [📄 License](#-license)
+
+## ✨ Features
+
+- ⚡ **Handles large specs without buffering.** Streams a 1 GB spec in under 2 s on a 2-core VM.
+- 🔒 **Validates before generating.** Fails on schema errors instead of writing a broken client.
+- 🎨 **Readable output.** Deterministic formatting keeps generated types diff-friendly.
+
+## 📦 Installation
+
+```bash
+npm install -D acme
+```
+
+## 🚀 Quick start
+
+```bash
+npx acme generate openapi.yaml --out src/api
+```
+
+Expected output:
+
+```text
+Generated src/api/client.ts (312 lines)
+```
+
+## 🔧 Configuration
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `--out <dir>` | `src/api` | Output directory |
+| `--strict` | off | Fail on schema warnings |
+
+> [!TIP]
+> Run `npx acme check openapi.yaml` in CI to catch schema problems before generating.
+
+## 📄 License
+
+[MIT](LICENSE)
+````
+
+Notes:
+
+- The header uses HTML for centering; keep one H1 and keep the description in text.
+- Emoji headings produce leading-hyphen anchors (`#-features`); run a fragment link checker on the TOC.
+- The TOC is optional for short READMEs; GitHub already shows an outline.
+- Replace the example claims, numbers, badges, and hero with real, verified project facts. Remove the hero when there is no project-native visual.

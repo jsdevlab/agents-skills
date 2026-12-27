@@ -39,13 +39,13 @@ The description directly below it answers "what is this and who is it for" in on
 
 ### Badges
 
-Badges are compact, live claims. Keep zero to four that answer real questions: is the build green, what is the current release, what license applies. Skip decorative badges, badge walls, and badges for services the project does not use.
+Badges are compact, live claims. Keep one compact row of two to six that answer real questions: is the build green, what is the current release, what license applies. Skip decorative badges, badge walls, and badges for services the project does not use. See [beautifying.md](beautifying.md#badges) for style and layout.
 
 Each badge should link to the thing it describes. A version badge links to the registry; a CI badge links to the workflow; a license badge links to `LICENSE`.
 
 ### Demo
 
-A screenshot or short GIF makes a visual product legible faster than any paragraph. Use the real product, from the current version, with alt text. Redact customer names, tokens, email addresses, and internal hostnames. If the media is older than the current UI, replace it or remove it.
+A screenshot or short GIF makes a visual product legible faster than any paragraph. Use the real product, from the current version, with alt text. Redact customer names, tokens, email addresses, and internal hostnames. If the media is older than the current UI, replace it or remove it. A project-native hero banner is optional polish; the first screen still answers what the project is before any decoration. See [beautifying.md](beautifying.md#header-and-hero).
 
 ### Features
 
@@ -158,7 +158,7 @@ Order: description → owner and support channel → access and credentials → 
 - Most root READMEs fit in one to three screens. Small libraries can be 40–80 lines; complex platforms may need 200–300.
 - If the README passes roughly 400 lines, move detail into `docs/` and leave links.
 - Every section must earn its place. Delete empty headings and "TODO" sections before publishing.
-- GitHub shows an outline for Markdown files, so a manual table of contents is optional. Add one only when the README is long and the sections are hard to find.
+- GitHub shows an outline for Markdown files, so a manual table of contents is optional. Add one only when the README is long and the sections are hard to find. When headings start with emoji, anchors gain a leading hyphen (`#-features`); verify TOC links.
 - Prefer one strong example over five shallow ones; users generalize from a complete example.
 
 ## Multiple READMEs
@@ -174,7 +174,7 @@ Keep shared facts in one place. Duplicating the license line is fine; duplicatin
 ## Language and localization
 
 - Write the primary README in the language of the project's main audience. Keep one authoritative version.
-- For translations, use a clear filename such as `README.zh-CN.md` or `README.ja.md`, and put a language switcher near the top: `[English](README.md) | [简体中文](README.zh-CN.md)`.
+- For translations, use a clear filename such as `README.zh-CN.md` or `README.ja.md`, and put a language switcher near the top: `[English](README.md) | [简体中文](README.zh-CN.md)`. Use text language names rather than flag emoji.
 - State whether translations can lag, or keep them in sync. A silently stale translation is a false claim in another language.
 - Keep commands, code identifiers, and configuration keys in their original form; translate the explanation, not the syntax.
 - Do not mix languages within a sentence or section.
